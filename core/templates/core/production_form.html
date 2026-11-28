@@ -1,0 +1,188 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ page_title }} | Lucra+{% endblock %}
+{% block breadcrumb %}{{ breadcrumb }}{% endblock %}
+
+{% block content %}
+<section class="production-page">
+
+    <header class="module-header">
+        <div>
+            <span class="section-eyebrow">OPERAÇÃO / PRODUÇÃO</span>
+            <h1>{{ page_title }}</h1>
+            <p class="muted-text">
+                Informe a data e os produtos que fazem parte deste lote.
+            </p>
+        </div>
+
+        <a href="{% url 'core:production_list' %}"
+           class="lucra-button button-secondary">
+            <i class="material-icons">arrow_back</i>
+            Voltar
+        </a>
+    </header>
+
+    <form method="post" class="production-form">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        {% if form.non_field_errors %}
+            <div class="field-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <section class="production-form-card">
+            <div class="production-form-heading">
+                <div class="production-form-heading-icon">
+                    <i class="material-icons">calendar_month</i>
+                </div>
+                <div>
+                    <h2>Informações do lote</h2>
+                    <p>Dados gerais desta produção.</p>
+                </div>
+            </div>
+
+            <div class="production-form-fields">
+
+                <div class="form-field">
+                    <label for="{{ form.production_date.id_for_label }}">
+                        Data da produção
+                    </label>
+                    {{ form.production_date }}
+
+                    {% for error in form.production_date.errors %}
+                        <span class="field-errors">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-field production-notes-field">
+                    <label for="{{ form.notes.id_for_label }}">
+                        Observações
+                    </label>
+                    {{ form.notes }}
+
+                    {% for error in form.notes.errors %}
+                        <span class="field-errors">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </section>
+
+        <section class="production-form-card">
+            <div class="production-form-heading">
+                <div class="production-form-heading-icon">
+                    <i class="material-icons">inventory_2</i>
+                </div>
+                <div>
+                    <h2>Produtos produzidos</h2>
+                    <p>
+                        Selecione os produtos e informe as quantidades
+                        produzidas e descartadas.
+                    </p>
+                </div>
+            </div>
+
+            {% if formset.non_form_errors %}
+                <div class="field-errors formset-errors">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            <div class="production-items-list">
+
+                {% for item_form in formset %}
+                    <article class="production-item-form">
+                        {{ item_form.id }}
+
+                        <div class="production-item-heading">
+                            <span>Produto {{ forloop.counter }}</span>
+
+                            {% if item_form.instance.pk %}
+                                <label class="production-remove-label">
+                                    {{ item_form.DELETE }}
+                                    Remover
+                                </label>
+                            {% endif %}
+                        </div>
+
+                        <div class="production-item-fields">
+
+                            <div class="form-field production-product-field">
+                                <label for="{{ item_form.product.id_for_label }}">
+                                    Produto
+                                </label>
+                                {{ item_form.product }}
+
+                                {% for error in item_form.product.errors %}
+                                    <span class="field-errors">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <div class="form-field">
+                                <label for="{{ item_form.produced_quantity.id_for_label }}">
+                                    Quantidade produzida
+                                </label>
+                                {{ item_form.produced_quantity }}
+
+                                {% for error in item_form.produced_quantity.errors %}
+                                    <span class="field-errors">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <div class="form-field">
+                                <label for="{{ item_form.discarded_quantity.id_for_label }}">
+                                    Quantidade descartada
+                                </label>
+                                {{ item_form.discarded_quantity }}
+
+                                {% for error in item_form.discarded_quantity.errors %}
+                                    <span class="field-errors">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+
+                        {% for hidden in item_form.hidden_fields %}
+                            {% if hidden.name != 'id' %}
+                                {{ hidden }}
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if item_form.non_field_errors %}
+                            <div class="field-errors">
+                                {{ item_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+
+            </div>
+
+            <div class="production-form-hint">
+                <i class="material-icons">lightbulb</i>
+                <p>
+                    A quantidade descartada não pode ser maior que
+                    a quantidade produzida. O custo histórico do item é
+                    preservado ao editar outros campos; ao trocar o produto,
+                    o custo é recalculado com os valores atuais e a alteração
+                    é rejeitada se o novo produto não tiver custo calculável.
+                </p>
+            </div>
+        </section>
+
+        <div class="production-form-actions">
+            <a href="{% url 'core:production_list' %}"
+               class="lucra-button button-secondary">
+                Cancelar
+            </a>
+
+            <button type="submit" class="lucra-button button-primary">
+                <i class="material-icons">save</i>
+                {{ submit_label }}
+            </button>
+        </div>
+
+    </form>
+
+</section>
+{% endblock %}

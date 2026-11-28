@@ -1,0 +1,124 @@
+
+/* ==========================================================
+   LUCRA+ — RECEITAS E COMPOSIÇÃO DE PRODUTOS
+========================================================== */
+
+/* Organização dos formulários */
+
+.recipe-formset,
+.composition-list {
+    display: grid;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+/* Composição dos produtos */
+
+.composition-product {
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+}
+
+.composition-product h2 {
+    margin: 8px 0;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+/* Explicação da composição */
+
+.composition-explanation {
+    padding: 18px;
+    margin-bottom: 24px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-left: 3px solid var(--color-primary, #58745f);
+    border-radius: 8px;
+    background: var(--color-surface-soft, #f4f6f3);
+}
+
+.composition-explanation h3,
+.composition-item h3 {
+    margin: 0 0 10px;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.composition-explanation p {
+    margin: 7px 0;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Itens da composição */
+
+.composition-item {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 12px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+}
+
+.composition-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.composition-item .form-field {
+    margin-bottom: 16px;
+}
+
+.composition-item .form-field:last-of-type {
+    margin-bottom: 12px;
+}
+
+.composition-item input:not([type='checkbox']),
+.composition-item select,
+.composition-item textarea {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* Checkbox */
+
+.composition-item .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+}
+
+.composition-item .checkbox-label input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--color-primary, #58745f);
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+    .composition-item {
+        padding: 15px;
+    }
+
+    .composition-explanation {
+        padding: 14px;
+    }
+
+    .composition-item-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+}

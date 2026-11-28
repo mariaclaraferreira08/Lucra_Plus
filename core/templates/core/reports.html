@@ -1,0 +1,500 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Relatórios | Lucra+{% endblock %}
+{% block breadcrumb %}Relatórios{% endblock %}
+
+{% block content %}
+<div class='finance-page'>
+
+    <div class='module-header'>
+        <div>
+            <span class='page-eyebrow'>ANÁLISE DO NEGÓCIO</span>
+            <h1>Relatórios</h1>
+            <p>
+                Indicadores registrados e estimativas atuais em um só lugar.
+            </p>
+        </div>
+    </div>
+
+    <section class='finance-panel'>
+        <div class='finance-panel-header'>
+            <div>
+                <h2>Filtros</h2>
+                <p>{{ default_period_note }}</p>
+            </div>
+        </div>
+
+        <form method='get'>
+            <div class='report-filter-grid'>
+                {% if filter_form.non_field_errors %}
+                    <div class='form-errors' role='alert'>
+                        {% for error in filter_form.non_field_errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in filter_form %}
+                    <div class='form-field'>
+                        <label for='{{ field.id_for_label }}'>
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class='field-help'>{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class='field-errors' role='alert'>
+                                {% for error in field.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class='form-actions report-filter-actions'>
+                <a
+                    href='{% url "core:reports" %}?start_date=&end_date='
+                    class='lucra-button button-secondary'
+                >
+                    Todo o histórico
+                </a>
+                <button type='submit' class='finance-primary-button'>
+                    <span class='material-icons'>filter_list</span>
+                    Aplicar filtros
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {% if reports %}
+        <div class='finance-information'>
+            <span class='material-icons'>calendar_month</span>
+            <p>Período dos registros: <strong>{{ reports.period_label }}</strong>.</p>
+        </div>
+
+        {% if reports.costs.has_pending_purchases %}
+            <div class='finance-information'>
+                <span class='material-icons'>info</span>
+                <p>
+                    {{ reports.costs.pending_purchase_count }}
+                    compra{{ reports.costs.pending_purchase_count|pluralize }}
+                    sem unidade confirmada não participa do custo médio.
+                    As estimativas de ingredientes, receitas e produtos podem
+                    estar incompletas.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if not reports.revenue.method_supported %}
+            <div class='finance-information'>
+                <span class='material-icons'>info</span>
+                <p>
+                    A forma de pagamento selecionada não é registrada no
+                    faturamento. Esse módulo armazena valores em dinheiro,
+                    Pix e cartão; por isso, o faturamento e o saldo não são
+                    calculados com esse filtro.
+                </p>
+            </div>
+        {% endif %}
+
+        <section class='finance-summary finance-summary-grid'>
+            <div class='finance-summary-card'>
+                <div class='finance-summary-icon revenue-icon'>
+                    <span class='material-icons'>point_of_sale</span>
+                </div>
+                <div>
+                    <span class='finance-summary-label'>Faturamento registrado</span>
+                    {% if reports.revenue.total is not None %}
+                        <strong>R$ {{ reports.revenue.total|floatformat:2 }}</strong>
+                    {% else %}
+                        <strong>—</strong>
+                    {% endif %}
+                    <small>No período e filtros aplicados</small>
+                </div>
+            </div>
+
+            <div class='finance-summary-card'>
+                <div class='finance-summary-icon expense-icon'>
+                    <span class='material-icons'>payments</span>
+                </div>
+                <div>
+                    <span class='finance-summary-label'>Despesas registradas</span>
+                    <strong>R$ {{ reports.expenses.total|floatformat:2 }}</strong>
+                    <small>{{ reports.expenses.entry_count }} lançamento{{ reports.expenses.entry_count|pluralize }}</small>
+                </div>
+            </div>
+
+            <div class='finance-summary-card'>
+                <div class='finance-summary-icon cash-icon'>
+                    <span class='material-icons'>account_balance</span>
+                </div>
+                <div>
+                    <span class='finance-summary-label'>Saldo dos lançamentos</span>
+                    {% if reports.balance_available %}
+                        <strong>R$ {{ reports.balance|floatformat:2 }}</strong>
+                    {% else %}
+                        <strong>—</strong>
+                    {% endif %}
+                    <small>Não representa lucro líquido</small>
+                </div>
+            </div>
+
+            <div class='finance-summary-card'>
+                <div class='finance-summary-icon pix-icon'>
+                    <span class='material-icons'>factory</span>
+                </div>
+                <div>
+                    <span class='finance-summary-label'>Custo histórico de produção</span>
+                    <strong>R$ {{ reports.production.historical_cost|floatformat:2 }}</strong>
+                    <small>Registrado nos snapshots de produção</small>
+                </div>
+            </div>
+        </section>
+
+        <section class='finance-panel'>
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Faturamento e despesas</h2>
+                    <p>
+                        {% if reports.revenue.method_supported %}
+                            {{ reports.revenue.entry_count }}
+                            lançamento{{ reports.revenue.entry_count|pluralize }}
+                            de faturamento em {{ reports.revenue.day_count }}
+                            dia{{ reports.revenue.day_count|pluralize }}.
+                        {% else %}
+                            Faturamento indisponível para a forma selecionada.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if reports.revenue.method_supported %}
+                <div class='finance-table-wrapper'>
+                    <table class='finance-table'>
+                        <thead>
+                            <tr>
+                                <th>Forma de pagamento</th>
+                                <th>Faturamento registrado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for method in reports.revenue.method_totals %}
+                                <tr>
+                                    <td>{{ method.label }}</td>
+                                    <td>R$ {{ method.amount|floatformat:2 }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan='2'>Nenhum faturamento no período.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class='finance-table-wrapper'>
+                    <table class='finance-table'>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                {% if reports.revenue.selected_method %}
+                                    <th>{{ reports.revenue.method_totals.0.label }}</th>
+                                {% else %}
+                                    <th>Dinheiro</th>
+                                    <th>Pix</th>
+                                    <th>Cartão</th>
+                                {% endif %}
+                                <th>Total do dia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in reports.revenue.by_day %}
+                                <tr>
+                                    <td>{{ day.revenue_date|date:'d/m/Y' }}</td>
+                                    {% if reports.revenue.selected_method %}
+                                        <td>R$ {{ day.selected_amount|floatformat:2 }}</td>
+                                    {% else %}
+                                        <td>R$ {{ day.cash|floatformat:2 }}</td>
+                                        <td>R$ {{ day.pix|floatformat:2 }}</td>
+                                        <td>R$ {{ day.card|floatformat:2 }}</td>
+                                    {% endif %}
+                                    <td><strong>R$ {{ day.total_amount|floatformat:2 }}</strong></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    {% if reports.revenue.selected_method %}
+                                        <td colspan='3'>Nenhum faturamento registrado no período.</td>
+                                    {% else %}
+                                        <td colspan='5'>Nenhum faturamento registrado no período.</td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Despesas por categoria</h2>
+                    <p>
+                        {{ reports.expenses.entry_count }}
+                        lançamento{{ reports.expenses.entry_count|pluralize }}
+                        · total de R$ {{ reports.expenses.total|floatformat:2 }}
+                    </p>
+                </div>
+            </div>
+
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Lançamentos</th>
+                            <th>Total registrado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in reports.expenses.categories %}
+                            <tr>
+                                <td>{{ category.label }}</td>
+                                <td>{{ category.entry_count }}</td>
+                                <td>R$ {{ category.total|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan='3'>Nenhuma despesa no período.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class='finance-panel'>
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Produção</h2>
+                    <p>
+                        Custos históricos usam os snapshots registrados.
+                        Custo estimado dos descartes:
+                        R$ {{ reports.production.discarded_cost|floatformat:2 }}.
+                    </p>
+                </div>
+            </div>
+
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Produzido</th>
+                            <th>Descartado</th>
+                            <th>Custo histórico</th>
+                            <th>Custo estimado dos descartes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in reports.production.products %}
+                            <tr>
+                                <td>
+                                    {{ row.product.name }}
+                                    {% if not row.product.is_active %}
+                                        <small>(inativo)</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ row.produced_quantity }} un.</td>
+                                <td>{{ row.discarded_quantity }} un.</td>
+                                <td>R$ {{ row.historical_cost|floatformat:2 }}</td>
+                                <td>R$ {{ row.discarded_cost|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan='5'>Nenhuma produção registrada no período.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class='finance-panel'>
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Custos atuais estimados</h2>
+                    <p>
+                        Estes valores refletem preços e composições atuais,
+                        não são custos históricos do período.
+                    </p>
+                </div>
+            </div>
+
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Ingredientes</h2>
+                    <p>Custo médio por unidade-base do ingrediente.</p>
+                </div>
+            </div>
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Ingrediente</th>
+                            <th>Unidade-base</th>
+                            <th>Custo médio atual</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in reports.costs.ingredients %}
+                            <tr>
+                                <td>{{ row.ingredient.name }}</td>
+                                <td>{{ row.ingredient.get_unit_display }}</td>
+                                <td>
+                                    {% if row.has_cost %}
+                                        R$ {{ row.unit_cost|floatformat:4 }}
+                                    {% else %}
+                                        Sem custo calculável
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.has_pending_purchases %}
+                                        Compra pendente de unidade
+                                    {% else %}
+                                        Atual
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan='4'>Nenhum ingrediente encontrado.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Receitas</h2>
+                    <p>Custo atual do lote e por unidade de rendimento.</p>
+                </div>
+            </div>
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Receita</th>
+                            <th>Rendimento</th>
+                            <th>Custo estimado do lote</th>
+                            <th>Custo por unidade de rendimento</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in reports.costs.recipes %}
+                            <tr>
+                                <td>{{ row.recipe.name }}</td>
+                                <td>
+                                    {{ row.recipe.yield_quantity|floatformat:3 }}
+                                    {{ row.recipe.get_yield_unit_display }}
+                                </td>
+                                <td>
+                                    {% if row.has_cost %}
+                                        R$ {{ row.total_cost|floatformat:2 }}
+                                    {% else %}
+                                        Sem custo calculável
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.has_cost %}
+                                        R$ {{ row.unit_cost|floatformat:4 }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.has_pending_purchases %}
+                                        Pode estar incompleto
+                                    {% else %}
+                                        Atual
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan='5'>Nenhuma receita cadastrada.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class='finance-panel-header'>
+                <div>
+                    <h2>Produtos</h2>
+                    <p>Custo estimado atual por unidade do produto.</p>
+                </div>
+            </div>
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Status</th>
+                            <th>Custo estimado atual</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in reports.costs.products %}
+                            <tr>
+                                <td>{{ row.product.name }}</td>
+                                <td>{% if row.product.is_active %}Ativo{% else %}Inativo{% endif %}</td>
+                                <td>
+                                    {% if row.has_cost %}
+                                        R$ {{ row.unit_cost|floatformat:2 }}
+                                    {% else %}
+                                        Sem custo calculável
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.has_pending_purchases %}
+                                        Pode estar incompleto
+                                    {% else %}
+                                        Atual
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan='4'>Nenhum produto encontrado.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class='finance-information'>
+            <span class='material-icons'>info</span>
+            <p>
+                O saldo é apenas faturamento registrado menos despesas
+                registradas; não representa lucro líquido. Compras de
+                ingredientes são registradas separadamente e não foram
+                somadas às despesas nem deduzidas do saldo. O custo de
+                produção é apresentado separadamente com base nos snapshots.
+            </p>
+        </div>
+    {% else %}
+        <div class='finance-information' role='alert'>
+            <span class='material-icons'>error_outline</span>
+            <p>Corrija os filtros indicados para gerar o relatório.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

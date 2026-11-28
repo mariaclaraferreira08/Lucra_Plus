@@ -1,0 +1,691 @@
+
+/* ==========================================================
+   LUCRA+ — PRODUÇÃO
+========================================================== */
+
+.production-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+}
+
+/* Resumo */
+
+.production-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.production-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 12px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+}
+
+.production-summary-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: var(--color-primary-light, #e8f0e9);
+    color: var(--color-primary-dark, #46634e);
+}
+
+.production-summary-icon .material-icons,
+.production-summary-icon i {
+    font-size: 22px;
+}
+
+.production-summary-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.production-summary-card span {
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.production-summary-card strong {
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+/* Cabeçalho da lista */
+
+.production-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.production-list-heading h2 {
+    margin: 0;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.production-list-heading p {
+    margin: 7px 0 0;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+/* Lista de lotes */
+
+.production-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.production-card {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 14px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.production-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(32, 42, 37, 0.08);
+}
+
+.production-card-header,
+.production-card-date {
+    display: flex;
+    align-items: center;
+}
+
+.production-card-header {
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+}
+
+.production-card-date {
+    gap: 11px;
+    min-width: 0;
+}
+
+.production-date-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--color-primary-light, #e8f0e9);
+    color: var(--color-primary-dark, #46634e);
+}
+
+.production-date-icon .material-icons,
+.production-date-icon i {
+    font-size: 21px;
+}
+
+.production-card-date > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.production-card-date span,
+.production-card-label {
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    line-height: 1.4;
+}
+
+.production-card-date strong {
+    color: var(--color-text, #26332b);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.production-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: var(--color-primary-light, #e8f0e9);
+    color: var(--color-primary-dark, #46634e);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Indicadores do lote */
+
+.production-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+}
+
+.production-card-metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.production-card-metrics span {
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.production-card-metrics strong {
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* Produtos do lote */
+
+.production-card-products {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 17px 0;
+}
+
+.production-card-label {
+    margin-bottom: 2px;
+}
+
+.production-product-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.production-product-row strong {
+    color: var(--color-text, #26332b);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Observações */
+
+.production-card-notes {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 8px;
+    background: var(--color-surface-soft, #f4f6f3);
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.production-card-notes .material-icons,
+.production-card-notes i {
+    flex-shrink: 0;
+    color: var(--color-primary, #58745f);
+    font-size: 19px;
+}
+
+/* Ações do lote */
+
+.production-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 15px;
+    margin-top: 15px;
+    border-top: 1px solid var(--color-border, #e3e9e3);
+}
+
+.production-card-actions form {
+    margin: 0;
+}
+
+.production-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 7px 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary-dark, #46634e);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.production-action-link .material-icons,
+.production-action-link i {
+    font-size: 19px;
+}
+
+.production-action-link:hover {
+    color: var(--color-primary, #58745f);
+}
+
+.production-action-link.delete-link {
+    color: #bd5555;
+}
+
+.production-action-link.delete-link:hover {
+    color: #963d3d;
+}
+
+/* Estado vazio */
+
+.production-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 205px;
+    padding: 22px 20px;
+    border: 1px dashed #cfd9cf;
+    border-radius: 15px;
+    background: var(--color-surface, #ffffff);
+    text-align: center;
+}
+
+.production-empty-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+    margin: 0 auto 14px;
+    color: var(--color-primary-dark, #46634e);
+    font-size: 31px;
+    line-height: 1;
+    text-align: center;
+}
+
+.production-empty-state h2 {
+    margin: 0;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.production-empty-state p {
+    max-width: 430px;
+    margin: 9px 0 17px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Aviso informativo */
+
+.production-disclaimer,
+.production-form-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px 16px;
+    border: 1px solid #dce7dc;
+    border-radius: 10px;
+    background: #edf4ed;
+    color: #526b57;
+}
+
+.production-disclaimer .material-icons,
+.production-disclaimer i,
+.production-form-hint .material-icons,
+.production-form-hint i {
+    flex-shrink: 0;
+    color: var(--color-primary, #58745f);
+    font-size: 20px;
+}
+
+.production-disclaimer p,
+.production-form-hint p {
+    margin: 0;
+    color: #526b57;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Formulário de produção */
+
+.production-form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.production-form-card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 23px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 14px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+}
+
+.production-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 19px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+}
+
+.production-form-heading-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--color-primary-light, #e8f0e9);
+    color: var(--color-primary-dark, #46634e);
+}
+
+.production-form-heading-icon .material-icons,
+.production-form-heading-icon i {
+    font-size: 22px;
+}
+
+.production-form-heading h2 {
+    margin: 0;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.production-form-heading p {
+    margin: 5px 0 0;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.production-form-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 17px;
+}
+
+.production-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.production-form .form-field label {
+    color: var(--color-text, #26332b);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.production-form .form-field input,
+.production-form .form-field select,
+.production-form .form-field textarea,
+.production-form .form-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border, #dce4dc) !important;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: var(--color-text, #26332b) !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.production-form .form-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.production-form .form-field input:focus,
+.production-form .form-field select:focus,
+.production-form .form-field textarea:focus,
+.production-form .form-input:focus {
+    border-color: var(--color-primary, #58745f) !important;
+    box-shadow: 0 0 0 3px rgba(88, 116, 95, 0.12) !important;
+}
+
+.production-form .form-field select option {
+    background: #ffffff;
+    color: #26332b;
+}
+
+/* Itens do formset */
+
+.production-items-list {
+    display: grid;
+    gap: 14px;
+}
+
+.production-item-form {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 11px;
+    background: var(--color-surface-soft, #f4f6f3);
+}
+
+.production-item-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: var(--color-text, #26332b);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.production-item-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.production-item-fields .form-field {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.production-remove-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #bd5555;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.production-remove-label input {
+    width: 16px;
+    min-height: 16px;
+    accent-color: #bd5555;
+}
+
+.production-form-hint {
+    margin-top: 17px;
+}
+
+.formset-errors {
+    display: block;
+    margin-bottom: 15px;
+    color: #bd5555;
+    font-size: 15px;
+}
+
+/* Ações do formulário */
+
+.production-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.production-form-actions .lucra-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 120px;
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.production-form-actions .button-primary {
+    border-color: var(--color-primary, #58745f);
+    background: var(--color-primary, #58745f);
+    color: #ffffff;
+}
+
+.production-form-actions .button-primary:hover {
+    border-color: var(--color-primary-dark, #46634e);
+    background: var(--color-primary-dark, #46634e);
+}
+
+.production-form-actions .button-secondary {
+    border-color: var(--color-border, #e3e9e3);
+    background: #ffffff;
+    color: var(--color-text-secondary, #748078);
+}
+
+.production-form-actions .button-secondary:hover {
+    background: var(--color-surface-soft, #f4f6f3);
+    color: var(--color-text, #26332b);
+}
+
+.production-form-actions .material-icons,
+.production-form-actions i {
+    font-size: 19px;
+}
+
+/* Responsividade */
+
+@media (max-width: 1000px) {
+    .production-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .production-summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .production-list-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .production-form-card {
+        padding: 17px;
+    }
+
+    .production-form-fields,
+    .production-item-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .production-notes-field {
+        grid-column: auto;
+    }
+
+    .production-card-metrics {
+        gap: 7px;
+    }
+
+    .production-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .production-form-actions .lucra-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .production-card {
+        padding: 15px;
+    }
+
+    .production-card-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .production-card-header {
+        align-items: flex-start;
+    }
+
+    .production-summary-card {
+        padding: 16px;
+    }
+
+    .production-empty-state {
+        min-height: 205px;
+        padding: 18px 15px;
+    }
+}

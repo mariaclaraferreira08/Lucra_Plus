@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang='pt-br'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta name='theme-color' content='#202a25'>
+    <meta
+        name='description'
+        content='Organize ingredientes, compras, receitas, produção e registros financeiros com o Lucra+.'
+    >
+    <title>Lucra+ | Gestão do negócio</title>
+
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link
+        href='https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap'
+        rel='stylesheet'
+    >
+    <link
+        href='https://fonts.googleapis.com/icon?family=Material+Icons'
+        rel='stylesheet'
+    >
+    <link rel='stylesheet' href='{% static "core/css/base.css" %}'>
+    <link rel='stylesheet' href='{% static "core/css/dashboard.css" %}'>
+    <link rel='stylesheet' href='{% static "core/css/landing.css" %}'>
+</head>
+<body>
+    <div class='landing-shell'>
+        <header class='landing-header'>
+            <a class='landing-brand' href='{% url "core:landing" %}'>
+                <span class='landing-brand-icon'>
+                    <span class='material-icons' aria-hidden='true'>trending_up</span>
+                </span>
+                <span class='landing-brand-text'>
+                    <strong>Lucra+</strong>
+                    <small>Gestão inteligente</small>
+                </span>
+            </a>
+
+            <a class='button-primary landing-header-link' href='{% url "login" %}'>
+                Acessar sistema
+                <span class='material-icons' aria-hidden='true'>arrow_forward</span>
+            </a>
+        </header>
+
+        <main>
+            <section class='welcome-card landing-hero' aria-labelledby='landing-title'>
+                <div class='welcome-content landing-hero-content'>
+                    <span class='welcome-label'>
+                        <span class='material-icons' aria-hidden='true'>insights</span>
+                        GESTÃO PARA O DIA A DIA
+                    </span>
+                    <h1 id='landing-title'>Organize a rotina do seu negócio</h1>
+                    <p>
+                        O Lucra+ reúne informações de ingredientes, compras,
+                        receitas, produção e movimentações financeiras para
+                        ajudar você a acompanhar a operação e os custos.
+                    </p>
+                    <div class='landing-actions'>
+                        <a class='button-primary' href='{% url "login" %}'>
+                            <span class='material-icons' aria-hidden='true'>arrow_forward</span>
+                            Entrar no Lucra+
+                        </a>
+                        <a class='button-secondary' href='#funcionalidades'>
+                            Conhecer funcionalidades
+                        </a>
+                    </div>
+                </div>
+                <div class='welcome-decoration landing-hero-decoration' aria-hidden='true'>
+                    <span class='material-icons landing-monitor-icon'>desktop_windows</span>
+                </div>
+            </section>
+
+            <section
+                class='landing-features'
+                id='funcionalidades'
+                aria-labelledby='features-title'
+            >
+                <div class='section-heading landing-section-heading'>
+                    <div>
+                        <span class='eyebrow'>O QUE VOCÊ ENCONTRA</span>
+                        <h2 id='features-title'>Uma visão mais organizada da operação</h2>
+                        <p>
+                            Recursos para registrar a rotina e acompanhar os
+                            dados do negócio em um só lugar.
+                        </p>
+                    </div>
+                </div>
+
+                <div class='landing-features-grid'>
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--green'>
+                            <span class='material-icons' aria-hidden='true'>eco</span>
+                        </span>
+                        <h3>Ingredientes e compras</h3>
+                        <p>
+                            Registre ingredientes e compras por embalagem.
+                            O custo médio considera os valores e as
+                            quantidades compradas.
+                        </p>
+                    </article>
+
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--beige'>
+                            <span class='material-icons' aria-hidden='true'>menu_book</span>
+                        </span>
+                        <h3>Receitas e produtos</h3>
+                        <p>
+                            Cadastre receitas e associe-as aos produtos para
+                            consultar estimativas de custo atuais.
+                        </p>
+                    </article>
+
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--lilac'>
+                            <span class='material-icons' aria-hidden='true'>factory</span>
+                        </span>
+                        <h3>Produção</h3>
+                        <p>
+                            Registre o que foi produzido e descartado. O custo
+                            fica guardado conforme estava no momento da
+                            produção.
+                        </p>
+                    </article>
+
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--green'>
+                            <span class='material-icons' aria-hidden='true'>payments</span>
+                        </span>
+                        <h3>Faturamento e despesas</h3>
+                        <p>
+                            Registre os valores recebidos em cada data e
+                            acompanhe as despesas por categoria.
+                        </p>
+                    </article>
+
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--beige'>
+                            <span class='material-icons' aria-hidden='true'>bar_chart</span>
+                        </span>
+                        <h3>Relatórios</h3>
+                        <p>
+                            Consulte dados de faturamento, despesas, produção
+                            e custos, com filtros por período e outros
+                            critérios.
+                        </p>
+                    </article>
+
+                    <article class='landing-feature-card'>
+                        <span class='stat-icon landing-feature-icon landing-feature-icon--green'>
+                            <span class='material-icons' aria-hidden='true'>dashboard</span>
+                        </span>
+                        <h3>Dashboard</h3>
+                        <p>
+                            Veja um resumo das informações cadastradas nos
+                            módulos do sistema.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+            <aside class='landing-access-note'>
+                <span class='material-icons' aria-hidden='true'>lock</span>
+                <p>
+                    O acesso é feito por convite. Não há cadastro público.
+                </p>
+                <a href='{% url "login" %}'>Já tem acesso? Entrar</a>
+            </aside>
+        </main>
+
+        <footer class='landing-footer'>
+            <span>Lucra+ © {% now 'Y' %}</span>
+            <span>Gestão e controle do negócio</span>
+            <span class='landing-watermark'>Maria Clara Ferreira Alves</span>
+        </footer>
+    </div>
+</body>
+</html>

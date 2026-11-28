@@ -1,0 +1,52 @@
+
+@media (max-width: 850px) {
+    .main-content {
+        margin-left: 0;
+    }
+
+    body.sidebar-open .topbar {
+        z-index: auto;
+    }
+
+    body.sidebar-open .mobile-menu-button {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 60;
+    }
+
+    .mobile-menu-button {
+        display: inline-flex;
+    }
+
+    .topbar {
+        justify-content: flex-start;
+        gap: 13px;
+        padding: 0 20px;
+    }
+
+    .topbar-status {
+        margin-left: auto;
+    }
+
+    .page-content {
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .topbar-status {
+        display: none;
+    }
+
+    .app-footer {
+        padding: 16px 20px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .page-content {
+        padding: 20px 14px;
+    }
+}

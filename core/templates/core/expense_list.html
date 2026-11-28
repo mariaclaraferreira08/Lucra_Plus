@@ -1,0 +1,162 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Despesas | Lucra+{% endblock %}
+
+{% block content %}
+<div class='finance-page'>
+
+    <div class='module-header'>
+        <div>
+            <span class='page-eyebrow'>CONTROLE FINANCEIRO</span>
+            <h1>Despesas</h1>
+            <p>Registre e acompanhe os gastos do negócio.</p>
+        </div>
+
+        <a href="{% url 'core:expense_create' %}" class='finance-primary-button'>
+            <span class='material-icons'>add</span>
+            Nova despesa
+        </a>
+    </div>
+
+    <section class='finance-summary'>
+        <div class='finance-summary-card'>
+            <div class='finance-summary-icon expense-icon'>
+                <span class='material-icons'>payments</span>
+            </div>
+
+            <div>
+                <span class='finance-summary-label'>Total registrado</span>
+                <strong>R$ {{ total_expenses|floatformat:2 }}</strong>
+                <small>Somatório de todas as despesas</small>
+            </div>
+        </div>
+    </section>
+
+    <section class='finance-panel'>
+
+        <div class='finance-panel-header'>
+            <div>
+                <h2>Histórico de despesas</h2>
+
+                {% with total_count=expenses|length %}
+                    <p>
+                        {{ total_count }}
+                        {% if total_count == 1 %}
+                            lançamento registrado
+                        {% else %}
+                            lançamentos registrados
+                        {% endif %}
+                    </p>
+                {% endwith %}
+            </div>
+        </div>
+
+        {% if expenses %}
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Data</th>
+                            <th>Pagamento</th>
+                            <th>Valor</th>
+                            <th class='actions-column'>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>
+                                    <div class='finance-description'>
+                                        <strong>{{ expense.description }}</strong>
+
+                                        {% if expense.notes %}
+                                            <small>{{ expense.notes }}</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class='finance-category'>
+                                        {{ expense.get_category_display }}
+                                    </span>
+                                </td>
+
+                                <td>{{ expense.expense_date|date:'d/m/Y' }}</td>
+
+                                <td>{{ expense.get_payment_method_display }}</td>
+
+                                <td>
+                                    <strong class='expense-value'>
+                                        R$ {{ expense.amount|floatformat:2 }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <div class='finance-actions'>
+                                        <a
+                                            href="{% url 'core:expense_update' expense.pk %}"
+                                            class='finance-action edit-action'
+                                            title='Editar despesa'
+                                            aria-label='Editar despesa {{ expense.description }}'
+                                        >
+                                            <span class='material-icons'>edit</span>
+                                        </a>
+
+                                        <form
+                                            method='post'
+                                            action="{% url 'core:expense_delete' expense.pk %}"
+                                            onsubmit="return confirm('Deseja realmente excluir esta despesa?');"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button
+                                                type='submit'
+                                                class='finance-action delete-action'
+                                                title='Excluir despesa'
+                                                aria-label='Excluir despesa {{ expense.description }}'
+                                            >
+                                                <span class='material-icons'>delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class='finance-empty-state'>
+                <span class='material-icons finance-empty-icon'>receipt_long</span>
+
+                <h3>Nenhuma despesa registrada</h3>
+
+                <p>
+                    Comece registrando os gastos do negócio para acompanhar
+                    suas despesas e manter o controle financeiro atualizado.
+                </p>
+
+                <a href="{% url 'core:expense_create' %}" class='finance-primary-button'>
+                    <span class='material-icons'>add</span>
+                    Registrar primeira despesa
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <div class='finance-information'>
+        <span class='material-icons'>info</span>
+        <p>
+            As compras de ingredientes são controladas separadamente no módulo
+            Compras. Evite registrar o mesmo gasto novamente aqui.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

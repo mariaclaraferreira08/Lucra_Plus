@@ -1,0 +1,120 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Ingredientes | Lucra+{% endblock %}
+{% block breadcrumb %}Ingredientes{% endblock %}
+
+{% block content %}
+
+<div class="module-header">
+    <div>
+        <span class="section-eyebrow">ESTOQUE E INSUMOS</span>
+        <h1>Ingredientes</h1>
+        <p>Organize os ingredientes utilizados na produção.</p>
+    </div>
+
+    <a href="{% url 'core:ingredient_create' %}" class="lucra-button button-primary">
+        <i class="material-icons">add</i>
+        Novo ingrediente
+    </a>
+</div>
+
+<div class="module-toolbar">
+    <form method="GET" class="search-form">
+        <i class="material-icons">search</i>
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Buscar ingrediente..."
+        >
+        <button type="submit">Buscar</button>
+    </form>
+
+    <span class="result-count">
+        {{ ingredients|length }} ingrediente(s)
+    </span>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="lucra-table">
+            <thead>
+                <tr>
+                    <th>Ingrediente</th>
+                    <th>Unidade de medida</th>
+                    <th>Custo médio ponderado por unidade</th>
+                    <th class="actions-column">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ingredient in ingredients %}
+                    <tr>
+                        <td>
+                            <strong>{{ ingredient.name }}</strong>
+                        </td>
+
+                        <td>{{ ingredient.get_unit_display }}</td>
+
+                        <td>
+                            {% if ingredient.average_unit_cost != None %}
+                                R$ {{ ingredient.average_unit_cost|floatformat:-6 }}/{{ ingredient.unit }}
+                            {% else %}
+                                <span class="muted-text">
+                                    {% if ingredient.has_pending_purchases %}
+                                        Custo incompleto — revise compras pendentes
+                                    {% else %}
+                                        Sem compras confirmadas
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+
+                            {% if ingredient.has_pending_purchases and ingredient.average_unit_cost != None %}
+                                <small class="muted-text">
+                                    Há compras sem unidade confirmada fora desta média.
+                                </small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{% url 'core:ingredient_update' ingredient.pk %}"
+                                    class="icon-action"
+                                    title="Editar"
+                                >
+                                    <i class="material-icons">edit</i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'core:ingredient_delete' ingredient.pk %}"
+                                    onsubmit="return confirm('Deseja realmente excluir este ingrediente?');"
+                                >
+                                    {% csrf_token %}
+                                    <button
+                                        type="submit"
+                                        class="icon-action delete-action"
+                                        title="Excluir"
+                                    >
+                                        <i class="material-icons">delete</i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-table">
+                            <i class="material-icons">eco</i>
+                            <strong>Nenhum ingrediente encontrado</strong>
+                            <span>Cadastre os ingredientes utilizados nas receitas.</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

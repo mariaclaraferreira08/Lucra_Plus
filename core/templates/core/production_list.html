@@ -1,0 +1,174 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Produção | Lucra+{% endblock %}
+{% block breadcrumb %}Produção{% endblock %}
+
+{% block content %}
+<section class="production-page">
+
+    <header class="module-header">
+        <div>
+            <span class="section-eyebrow">OPERAÇÃO</span>
+            <h1>Produção</h1>
+            <p class="muted-text">
+                Registre os lotes produzidos e acompanhe quantidades e custos.
+            </p>
+        </div>
+
+        <a href="{% url 'core:production_create' %}"
+           class="lucra-button button-primary">
+            <i class="material-icons">add</i>
+            Nova produção
+        </a>
+    </header>
+
+    {% with total_productions=productions|length %}
+        <div class="production-summary-cards">
+
+            <article class="production-summary-card">
+                <div class="production-summary-icon">
+                    <i class="material-icons">factory</i>
+                </div>
+                <div>
+                    <span>
+                        {% if total_productions == 1 %}
+                            Lote registrado
+                        {% else %}
+                            Lotes registrados
+                        {% endif %}
+                    </span>
+                    <strong>{{ total_productions }}</strong>
+                </div>
+            </article>
+
+            <article class="production-summary-card">
+                <div class="production-summary-icon">
+                    <i class="material-icons">inventory_2</i>
+                </div>
+                <div>
+                    <span>
+                        {% if total_productions == 1 %}
+                            Produção cadastrada
+                        {% else %}
+                            Produções cadastradas
+                        {% endif %}
+                    </span>
+                    <strong>{{ total_productions }}</strong>
+                </div>
+            </article>
+
+        </div>
+    {% endwith %}
+
+    <div class="production-list-heading">
+        <div>
+            <h2>Histórico de produção</h2>
+            <p>Consulte os lotes registrados no sistema.</p>
+        </div>
+    </div>
+
+    {% if productions %}
+        <div class="production-cards">
+            {% for production in productions %}
+                <article class="production-card">
+
+                    <div class="production-card-header">
+                        <div class="production-card-date">
+                            <div class="production-date-icon">
+                                <i class="material-icons">calendar_month</i>
+                            </div>
+                            <div>
+                                <span>LOTE #{{ production.pk }}</span>
+                                <strong>{{ production.production_date|date:'d/m/Y' }}</strong>
+                            </div>
+                        </div>
+
+                        <span class="production-badge">Registrado</span>
+                    </div>
+
+                    <div class="production-card-metrics">
+                        <div>
+                            <span>Unidades produzidas</span>
+                            <strong>{{ production.total_items }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Unidades descartadas</span>
+                            <strong>{{ production.total_discarded }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Custo registrado</span>
+                            <strong>R$ {{ production.total_cost|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="production-card-products">
+                        <span class="production-card-label">PRODUTOS DO LOTE</span>
+
+                        {% for item in production.items.all %}
+                            <div class="production-product-row">
+                                <span>{{ item.product.name }}</span>
+                                <strong>{{ item.produced_quantity }} un.</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if production.notes %}
+                        <div class="production-card-notes">
+                            <i class="material-icons">notes</i>
+                            <span>{{ production.notes }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="production-card-actions">
+                        <a href="{% url 'core:production_update' production.pk %}"
+                           class="production-action-link">
+                            <i class="material-icons">edit</i>
+                            Editar lote
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'core:production_delete' production.pk %}"
+                              onsubmit="return confirm('Deseja realmente excluir este lote de produção?');">
+                            {% csrf_token %}
+                            <button type="submit" class="production-action-link delete-link">
+                                <i class="material-icons">delete_outline</i>
+                                Excluir
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="production-empty-state">
+            <i class="material-icons production-empty-icon">precision_manufacturing</i>
+
+            <h2>Nenhuma produção registrada</h2>
+
+            <p>
+                Quando você registrar o primeiro lote, poderá acompanhar
+                aqui os produtos, as quantidades e os custos.
+            </p>
+
+            <a href="{% url 'core:production_create' %}"
+               class="lucra-button button-primary">
+                <i class="material-icons">add</i>
+                Registrar primeira produção
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="production-disclaimer">
+        <i class="material-icons">info_outline</i>
+        <p>
+            O custo apresentado corresponde aos valores registrados
+            no momento da produção. Não representa lucro líquido.
+        </p>
+    </div>
+
+</section>
+{% endblock %}

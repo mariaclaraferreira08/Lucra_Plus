@@ -1,0 +1,167 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ page_title }} | Lucra+{% endblock %}
+
+{% block breadcrumb %}
+    <span>Lucra+</span>
+    <i class='material-icons'>chevron_right</i>
+    <a href='{% url "core:recipe_list" %}'>Receitas</a>
+    <i class='material-icons'>chevron_right</i>
+    <strong>{{ page_title }}</strong>
+{% endblock %}
+
+{% block content %}
+
+<section class='module-page'>
+
+    <div class='module-header'>
+        <div>
+            <span class='section-eyebrow'>PRODUÇÃO</span>
+            <h1>{{ page_title }}</h1>
+            <p>Informe os dados da receita e os ingredientes utilizados.</p>
+        </div>
+
+        <a href='{% url "core:recipe_list" %}' class='lucra-button button-secondary'>
+            <i class='material-icons'>arrow_back</i>
+            Voltar
+        </a>
+    </div>
+
+    <form method='POST' class='recipe-form'>
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class='form-errors'>
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class='form-card'>
+
+            <div class='form-section-heading'>
+                <div>
+                    <span class='section-eyebrow'>ETAPA 01</span>
+                    <h2>Informações da receita</h2>
+                </div>
+            </div>
+
+            <div class='recipe-main-fields'>
+
+                {% for field in form %}
+                    <div class='form-field {% if field.name == "description" %}full-width{% endif %}'>
+
+                        <label for='{{ field.id_for_label }}'>
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class='field-help'>
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class='field-errors'>{{ error }}</small>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class='form-card'>
+
+            <div class='form-section-heading'>
+                <div>
+                    <span class='section-eyebrow'>ETAPA 02</span>
+                    <h2>Ingredientes</h2>
+                    <p>Adicione os ingredientes e as quantidades utilizadas na receita.</p>
+                </div>
+            </div>
+
+            {% if formset.non_form_errors %}
+                <div class='form-errors'>
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            {{ formset.management_form }}
+
+            <div class='recipe-ingredient-list'>
+
+                {% for ingredient_form in formset %}
+
+                    <div class='recipe-ingredient-row'>
+
+                        {{ ingredient_form.id }}
+
+                        <div class='ingredient-field'>
+                            <label>Ingrediente</label>
+                            {{ ingredient_form.ingredient }}
+
+                            {% for error in ingredient_form.ingredient.errors %}
+                                <small class='field-errors'>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                        <div class='ingredient-field'>
+                            <label>Quantidade</label>
+                            {{ ingredient_form.quantity }}
+
+                            {% for error in ingredient_form.quantity.errors %}
+                                <small class='field-errors'>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                        {% if ingredient_form.DELETE %}
+                            <div class='ingredient-delete'>
+                                <label for='{{ ingredient_form.DELETE.id_for_label }}'>
+                                    Remover
+                                </label>
+                                {{ ingredient_form.DELETE }}
+                            </div>
+                        {% endif %}
+
+                        {% if ingredient_form.non_field_errors %}
+                            <div class='field-errors'>
+                                {{ ingredient_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <p class='field-help recipe-help'>
+                Informe cada ingrediente na unidade-base cadastrada (g, ml ou un).
+                As receitas não convertem unidades; ingredientes em un aceitam
+                quantidades fracionárias.
+            </p>
+
+        </div>
+
+        <div class='recipe-form-actions'>
+
+            <a href='{% url "core:recipe_list" %}' class='lucra-button button-secondary'>
+                Cancelar
+            </a>
+
+            <button type='submit' class='lucra-button button-primary'>
+                <i class='material-icons'>save</i>
+                {{ submit_label }}
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

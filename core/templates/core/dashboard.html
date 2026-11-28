@@ -1,0 +1,435 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard | Lucra+{% endblock %}
+
+{% block content %}
+<section class='dashboard-page'>
+
+    <!-- CABEÇALHO -->
+    <div class='page-heading'>
+        <div>
+            <span class='eyebrow'>VISÃO GERAL</span>
+            <h1>Dashboard</h1>
+            <p>Acompanhe o desempenho e a organização do seu negócio.</p>
+        </div>
+
+        <a href='{% url "core:production_create" %}' class='button-primary'>
+            <span class='material-icons'>add</span>
+            Nova produção
+        </a>
+    </div>
+
+    <!-- BOAS-VINDAS -->
+    <section class='welcome-card'>
+        <div class='welcome-content'>
+            <span class='welcome-label'>
+                <span class='material-icons'>auto_awesome</span>
+                LUCRA+ GESTÃO
+            </span>
+
+            <h2>Seus números, sob controle.</h2>
+
+            <p>
+                Organize ingredientes, receitas, produção e movimentações financeiras.
+                Tenha mais clareza sobre os custos da sua operação.
+            </p>
+
+            <a href='{% url "core:product_list" %}' class='welcome-link'>
+                Explorar produtos
+                <span class='material-icons'>arrow_forward</span>
+            </a>
+        </div>
+
+        <div class='welcome-decoration'>
+            <span class='material-icons'>trending_up</span>
+        </div>
+    </section>
+
+    <!-- RESUMO DA OPERAÇÃO -->
+    <section class='dashboard-section'>
+        <div class='section-heading'>
+            <div>
+                <span class='eyebrow'>CONTROLE E ORGANIZAÇÃO</span>
+                <h2>Resumo da operação</h2>
+                <p>Dados registrados no sistema</p>
+            </div>
+        </div>
+
+        <div class='stats-grid'>
+
+            <a href='{% url "core:product_list" %}' class='stat-card'>
+                <div class='stat-icon green'>
+                    <span class='material-icons'>restaurant</span>
+                </div>
+                <span class='stat-label'>PRODUTOS</span>
+                <strong class='stat-value'>{{ products_count }}</strong>
+                <span class='stat-description'>
+                    {% if products_count == 1 %}Produto ativo{% else %}Produtos ativos{% endif %}
+                </span>
+                <span class='material-icons stat-arrow'>arrow_forward</span>
+            </a>
+
+            <a href='{% url "core:ingredient_list" %}' class='stat-card'>
+                <div class='stat-icon sage'>
+                    <span class='material-icons'>eco</span>
+                </div>
+                <span class='stat-label'>INGREDIENTES</span>
+                <strong class='stat-value'>{{ ingredients_count }}</strong>
+                <span class='stat-description'>
+                    {% if ingredients_count == 1 %}Item cadastrado{% else %}Itens cadastrados{% endif %}
+                </span>
+                <span class='material-icons stat-arrow'>arrow_forward</span>
+            </a>
+
+            <a href='{% url "core:recipe_list" %}' class='stat-card'>
+                <div class='stat-icon yellow'>
+                    <span class='material-icons'>menu_book</span>
+                </div>
+                <span class='stat-label'>RECEITAS</span>
+                <strong class='stat-value'>{{ recipes_count }}</strong>
+                <span class='stat-description'>
+                    {% if recipes_count == 1 %}Preparação cadastrada{% else %}Preparações cadastradas{% endif %}
+                </span>
+                <span class='material-icons stat-arrow'>arrow_forward</span>
+            </a>
+
+            <a href='{% url "core:production_list" %}' class='stat-card'>
+                <div class='stat-icon blue'>
+                    <span class='material-icons'>precision_manufacturing</span>
+                </div>
+                <span class='stat-label'>PRODUÇÃO</span>
+                <strong class='stat-value'>{{ productions_count }}</strong>
+                <span class='stat-description'>
+                    {% if productions_count == 1 %}Lote registrado{% else %}Lotes registrados{% endif %}
+                </span>
+                <span class='material-icons stat-arrow'>arrow_forward</span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- RESUMO DA PRODUÇÃO -->
+    <section class='dashboard-section'>
+        <div class='section-heading'>
+            <div>
+                <span class='eyebrow'>ACOMPANHAMENTO</span>
+                <h2>Produção acumulada</h2>
+                <p>Resumo dos registros de produção</p>
+            </div>
+
+            <a href='{% url "core:production_list" %}' class='text-link'>
+                Ver registros
+                <span class='material-icons'>arrow_forward</span>
+            </a>
+        </div>
+
+        <div class='production-summary-grid'>
+
+            <article class='summary-card'>
+                <div class='summary-icon'>
+                    <span class='material-icons'>inventory_2</span>
+                </div>
+                <div>
+                    <span>Unidades produzidas</span>
+                    <strong>{{ total_produced|default:0 }}</strong>
+                    <small>Quantidade registrada nos lotes</small>
+                </div>
+            </article>
+
+            <article class='summary-card'>
+                <div class='summary-icon discard'>
+                    <span class='material-icons'>delete_outline</span>
+                </div>
+                <div>
+                    <span>Unidades descartadas</span>
+                    <strong>{{ total_discarded|default:0 }}</strong>
+                    <small>Quantidade registrada como descarte</small>
+                </div>
+            </article>
+
+            <article class='summary-card'>
+                <div class='summary-icon money'>
+                    <span class='material-icons'>payments</span>
+                </div>
+                <div>
+                    <span>Custo de produção registrado</span>
+                    <strong>R$ {{ total_production_cost|default:0|floatformat:2 }}</strong>
+                    <small>Soma dos custos congelados nos lotes</small>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- RESUMO FINANCEIRO -->
+    <section class='dashboard-section'>
+        <div class='section-heading'>
+            <div>
+                <span class='eyebrow'>CONTROLE FINANCEIRO</span>
+                <h2>Visão financeira</h2>
+                <p>Valores acumulados nos registros do sistema</p>
+            </div>
+        </div>
+
+        <div class='production-summary-grid'>
+
+            <a href='{% url "core:revenue_list" %}' class='summary-card'>
+                <div class='summary-icon money'>
+                    <span class='material-icons'>trending_up</span>
+                </div>
+                <div>
+                    <span>Faturamento registrado</span>
+                    <strong>R$ {{ total_revenue|default:0|floatformat:2 }}</strong>
+                    <small>Dinheiro, Pix e cartão</small>
+                </div>
+            </a>
+
+            <a href='{% url "core:expense_list" %}' class='summary-card'>
+                <div class='summary-icon discard'>
+                    <span class='material-icons'>trending_down</span>
+                </div>
+                <div>
+                    <span>Despesas registradas</span>
+                    <strong>R$ {{ total_expenses|default:0|floatformat:2 }}</strong>
+                    <small>Despesas cadastradas no sistema</small>
+                </div>
+            </a>
+
+            <article class='summary-card'>
+                <div class='summary-icon'>
+                    <span class='material-icons'>account_balance_wallet</span>
+                </div>
+                <div>
+                    <span>Saldo operacional</span>
+                    <strong>R$ {{ operational_balance|default:0|floatformat:2 }}</strong>
+                    <small>Faturamento menos despesas</small>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- PAINÉIS DE PRODUÇÃO E PRODUTOS -->
+    <div class='dashboard-panels'>
+
+        <section class='dashboard-panel'>
+            <div class='panel-heading'>
+                <div>
+                    <span class='eyebrow'>MOVIMENTAÇÃO</span>
+                    <h2>Produções recentes</h2>
+                </div>
+
+                <a href='{% url "core:production_list" %}' class='icon-link' aria-label='Ver produções'>
+                    <span class='material-icons'>arrow_forward</span>
+                </a>
+            </div>
+
+            {% if recent_productions %}
+                <div class='recent-list'>
+                    {% for production in recent_productions %}
+                        <a href='{% url "core:production_update" production.pk %}' class='recent-item'>
+                            <div class='recent-icon'>
+                                <span class='material-icons'>inventory_2</span>
+                            </div>
+
+                            <div class='recent-info'>
+                                <strong>Produção #{{ production.pk }}</strong>
+                                <small>{{ production.production_date|date:'d/m/Y' }}</small>
+                            </div>
+
+                            <div class='recent-value'>
+                                <strong>{{ production.total_items }}</strong>
+                                <small>unidades</small>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class='empty-state'>
+                    <div class='empty-icon'>
+                        <span class='material-icons'>inventory_2</span>
+                    </div>
+                    <h3>Nenhuma produção ainda</h3>
+                    <p>Os lotes registrados aparecerão aqui para facilitar seu acompanhamento.</p>
+                    <a href='{% url "core:production_create" %}' class='button-secondary'>
+                        Registrar primeira produção
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class='dashboard-panel'>
+            <div class='panel-heading'>
+                <div>
+                    <span class='eyebrow'>CATÁLOGO</span>
+                    <h2>Seus produtos</h2>
+                </div>
+
+                <a href='{% url "core:product_list" %}' class='icon-link' aria-label='Ver produtos'>
+                    <span class='material-icons'>arrow_forward</span>
+                </a>
+            </div>
+
+            {% if products %}
+                <div class='recent-list'>
+                    {% for product in products %}
+                        <a href='{% url "core:product_update" product.pk %}' class='recent-item'>
+                            <div class='recent-icon product-icon'>
+                                <span class='material-icons'>restaurant_menu</span>
+                            </div>
+
+                            <div class='recent-info'>
+                                <strong>{{ product.name }}</strong>
+                                <small>Preço de venda</small>
+                            </div>
+
+                            <div class='recent-value'>
+                                <strong>R$ {{ product.selling_price|floatformat:2 }}</strong>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class='empty-state'>
+                    <div class='empty-icon'>
+                        <span class='material-icons'>restaurant_menu</span>
+                    </div>
+                    <h3>Seu catálogo está vazio</h3>
+                    <p>Cadastre os produtos comercializados para começar a organizar seus custos.</p>
+                    <a href='{% url "core:product_create" %}' class='button-secondary'>
+                        Cadastrar primeiro produto
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+    </div>
+
+    <!-- MOVIMENTAÇÕES FINANCEIRAS RECENTES -->
+    <section class='dashboard-section'>
+        <div class='section-heading'>
+            <div>
+                <span class='eyebrow'>MOVIMENTAÇÃO FINANCEIRA</span>
+                <h2>Últimos lançamentos</h2>
+                <p>Acompanhe as receitas e despesas cadastradas</p>
+            </div>
+        </div>
+
+        <div class='dashboard-panels'>
+
+            <!-- DESPESAS RECENTES -->
+            <section class='dashboard-panel'>
+                <div class='panel-heading'>
+                    <div>
+                        <span class='eyebrow'>SAÍDAS</span>
+                        <h2>Despesas recentes</h2>
+                    </div>
+
+                    <a href='{% url "core:expense_list" %}' class='icon-link' aria-label='Ver despesas'>
+                        <span class='material-icons'>arrow_forward</span>
+                    </a>
+                </div>
+
+                {% if recent_expenses %}
+                    <div class='recent-list'>
+                        {% for expense in recent_expenses %}
+                            <a href='{% url "core:expense_update" expense.pk %}' class='recent-item'>
+                                <div class='recent-icon'>
+                                    <span class='material-icons'>receipt_long</span>
+                                </div>
+
+                                <div class='recent-info'>
+                                    <strong>{{ expense.description }}</strong>
+                                    <small>
+                                        {{ expense.expense_date|date:'d/m/Y' }}
+                                        · {{ expense.get_category_display }}
+                                    </small>
+                                </div>
+
+                                <div class='recent-value'>
+                                    <strong>R$ {{ expense.amount|floatformat:2 }}</strong>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class='empty-state'>
+                        <div class='empty-icon'>
+                            <span class='material-icons'>receipt_long</span>
+                        </div>
+                        <h3>Nenhuma despesa registrada</h3>
+                        <p>As despesas cadastradas aparecerão nesta seção.</p>
+                        <a href='{% url "core:expense_create" %}' class='button-secondary'>
+                            Registrar despesa
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- FATURAMENTOS RECENTES -->
+            <section class='dashboard-panel'>
+                <div class='panel-heading'>
+                    <div>
+                        <span class='eyebrow'>ENTRADAS</span>
+                        <h2>Faturamentos recentes</h2>
+                    </div>
+
+                    <a href='{% url "core:revenue_list" %}' class='icon-link' aria-label='Ver faturamentos'>
+                        <span class='material-icons'>arrow_forward</span>
+                    </a>
+                </div>
+
+                {% if recent_revenues %}
+                    <div class='recent-list'>
+                        {% for revenue in recent_revenues %}
+                            <a href='{% url "core:revenue_update" revenue.pk %}' class='recent-item'>
+                                <div class='recent-icon product-icon'>
+                                    <span class='material-icons'>point_of_sale</span>
+                                </div>
+
+                                <div class='recent-info'>
+                                    <strong>Faturamento diário</strong>
+                                    <small>{{ revenue.revenue_date|date:'d/m/Y' }}</small>
+                                </div>
+
+                                <div class='recent-value'>
+                                    <strong>R$ {{ revenue.total_amount|floatformat:2 }}</strong>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class='empty-state'>
+                        <div class='empty-icon'>
+                            <span class='material-icons'>point_of_sale</span>
+                        </div>
+                        <h3>Nenhum faturamento registrado</h3>
+                        <p>Os faturamentos diários cadastrados aparecerão nesta seção.</p>
+                        <a href='{% url "core:revenue_create" %}' class='button-secondary'>
+                            Registrar faturamento
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+        </div>
+    </section>
+
+    <!-- AVISO -->
+    <div class='dashboard-notice'>
+        <span class='material-icons'>info_outline</span>
+        <div>
+            <strong>Sobre os indicadores financeiros</strong>
+            <p>
+                O saldo operacional corresponde ao faturamento registrado menos
+                as despesas cadastradas. Ele não representa necessariamente o
+                lucro líquido, pois pode não incluir todos os custos e encargos
+                do negócio. Os indicadores consideram apenas os dados registrados
+                no sistema.
+            </p>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

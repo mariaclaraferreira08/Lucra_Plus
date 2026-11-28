@@ -1,0 +1,192 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Receitas | Lucra+{% endblock %}
+
+{% block breadcrumb %}
+    <span>Lucra+</span>
+    <i class='material-icons'>chevron_right</i>
+    <strong>Receitas</strong>
+{% endblock %}
+
+{% block content %}
+
+<section class='module-page'>
+
+    <div class='module-header'>
+        <div>
+            <span class='section-eyebrow'>PRODUÇÃO</span>
+            <h1>Receitas</h1>
+            <p>Gerencie suas receitas e acompanhe os custos dos ingredientes.</p>
+        </div>
+
+        <a href='{% url "core:recipe_create" %}' class='lucra-button button-primary'>
+            <i class='material-icons'>add</i>
+            Nova receita
+        </a>
+    </div>
+
+    <div class='module-toolbar'>
+        <form method='GET' class='search-form'>
+            <i class='material-icons'>search</i>
+
+            <input
+                type='text'
+                name='q'
+                value='{{ query }}'
+                placeholder='Buscar receita...'
+                aria-label='Buscar receita'
+            >
+
+            <button type='submit'>Buscar</button>
+        </form>
+
+        {% with total_recipes=recipes|length %}
+            <span class='result-count'>
+                {{ total_recipes }}
+                {% if total_recipes == 1 %}
+                    receita encontrada
+                {% else %}
+                    receitas encontradas
+                {% endif %}
+            </span>
+        {% endwith %}
+    </div>
+
+    <div class='table-card'>
+
+        {% if recipes %}
+
+            <div class='table-responsive'>
+                <table class='lucra-table'>
+                    <thead>
+                        <tr>
+                            <th>Receita</th>
+                            <th>Rendimento</th>
+                            <th>Custo total</th>
+                            <th>Custo por unidade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for recipe in recipes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ recipe.name }}</strong>
+
+                                    {% if recipe.description %}
+                                        <small class='muted-text'>
+                                            {{ recipe.description|truncatechars:65 }}
+                                        </small>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ recipe.yield_quantity|floatformat:2 }}
+                                    {{ recipe.yield_unit }}
+                                </td>
+
+                                <td>
+                                    {% if recipe.total_cost != None %}
+                                        R$ {{ recipe.total_cost|floatformat:2 }}
+                                        {% if recipe.has_pending_cost_review %}
+                                            <small class='muted-text'>
+                                                Custo parcial — média exclui compras pendentes
+                                            </small>
+                                        {% endif %}
+                                    {% elif recipe.has_pending_cost_review %}
+                                        <span class='muted-text'>
+                                            Custo incompleto — revise compras pendentes
+                                        </span>
+                                    {% else %}
+                                        <span class='muted-text'>Não calculado</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if recipe.cost_per_yield_unit != None %}
+                                        R$ {{ recipe.cost_per_yield_unit|floatformat:-6 }}/{{ recipe.yield_unit }}
+                                    {% elif recipe.has_pending_cost_review %}
+                                        <span class='muted-text'>
+                                            Custo incompleto
+                                        </span>
+                                    {% else %}
+                                        <span class='muted-text'>Não calculado</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class='table-actions'>
+
+                                        <a
+                                            href='{% url "core:recipe_update" recipe.pk %}'
+                                            class='table-action'
+                                            title='Editar receita'
+                                            aria-label='Editar receita {{ recipe.name }}'
+                                        >
+                                            <i class='material-icons'>edit</i>
+                                        </a>
+
+                                        <form
+                                            method='POST'
+                                            action='{% url "core:recipe_delete" recipe.pk %}'
+                                            onsubmit="return confirm('Deseja realmente excluir esta receita?');"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button
+                                                type='submit'
+                                                class='table-action delete-action'
+                                                title='Excluir receita'
+                                                aria-label='Excluir receita {{ recipe.name }}'
+                                            >
+                                                <i class='material-icons'>delete</i>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class='empty-table'>
+                <i class='material-icons'>menu_book</i>
+                <h3>
+                    {% if query %}
+                        Nenhuma receita encontrada
+                    {% else %}
+                        Nenhuma receita cadastrada
+                    {% endif %}
+                </h3>
+
+                <p>
+                    {% if query %}
+                        Não encontramos receitas com esse nome.
+                        Experimente alterar o termo da busca.
+                    {% else %}
+                        Comece cadastrando sua primeira receita para
+                        organizar os ingredientes e acompanhar os custos.
+                    {% endif %}
+                </p>
+
+                {% if not query %}
+                    <a href='{% url "core:recipe_create" %}' class='lucra-button button-primary'>
+                        <i class='material-icons'>add</i>
+                        Cadastrar primeira receita
+                    </a>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

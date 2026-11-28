@@ -1,0 +1,203 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Faturamento | Lucra+{% endblock %}
+
+{% block content %}
+<div class='finance-page'>
+
+    <div class='module-header'>
+        <div>
+            <span class='page-eyebrow'>CONTROLE FINANCEIRO</span>
+            <h1>Faturamento</h1>
+            <p>Acompanhe os valores recebidos diariamente.</p>
+        </div>
+
+        <a href='{% url "core:revenue_create" %}' class='finance-primary-button'>
+            <span class='material-icons'>add</span>
+            Novo faturamento
+        </a>
+    </div>
+
+    <section class='finance-summary finance-summary-grid'>
+
+        <div class='finance-summary-card'>
+            <div class='finance-summary-icon revenue-icon'>
+                <span class='material-icons'>account_balance_wallet</span>
+            </div>
+            <div>
+                <span class='finance-summary-label'>Faturamento total</span>
+                <strong>R$ {{ total_revenue|floatformat:2 }}</strong>
+                <small>Todos os registros</small>
+            </div>
+        </div>
+
+        <div class='finance-summary-card'>
+            <div class='finance-summary-icon cash-icon'>
+                <span class='material-icons'>payments</span>
+            </div>
+            <div>
+                <span class='finance-summary-label'>Dinheiro</span>
+                <strong>R$ {{ total_cash|floatformat:2 }}</strong>
+                <small>Recebimentos em espécie</small>
+            </div>
+        </div>
+
+        <div class='finance-summary-card'>
+            <div class='finance-summary-icon pix-icon'>
+                <span class='material-icons'>qr_code_2</span>
+            </div>
+            <div>
+                <span class='finance-summary-label'>Pix</span>
+                <strong>R$ {{ total_pix|floatformat:2 }}</strong>
+                <small>Recebimentos via Pix</small>
+            </div>
+        </div>
+
+        <div class='finance-summary-card'>
+            <div class='finance-summary-icon card-icon'>
+                <span class='material-icons'>credit_card</span>
+            </div>
+            <div>
+                <span class='finance-summary-label'>Cartão</span>
+                <strong>R$ {{ total_card|floatformat:2 }}</strong>
+                <small>Recebimentos em cartão</small>
+            </div>
+        </div>
+
+    </section>
+
+    <section class='finance-panel'>
+
+        <div class='finance-panel-header'>
+            <div>
+                <h2>Histórico de faturamento</h2>
+                <p>
+                    {{ revenue_entries_count }}
+                    lançamento{{ revenue_entries_count|pluralize }}
+                    · {{ revenue_days_count }}
+                    dia{{ revenue_days_count|pluralize }} com faturamento
+                </p>
+            </div>
+        </div>
+
+        {% if revenues %}
+            <div class='finance-table-wrapper'>
+                <table class='finance-table'>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Dinheiro</th>
+                            <th>Pix</th>
+                            <th>Cartão</th>
+                            <th>Total do lançamento</th>
+                            <th class='actions-column'>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for day in daily_revenues %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        Subtotal do dia
+                                        {{ day.revenue_date|date:'d/m/Y' }}
+                                    </strong>
+                                </td>
+
+                                <td>R$ {{ day.cash_total|floatformat:2 }}</td>
+                                <td>R$ {{ day.pix_total|floatformat:2 }}</td>
+                                <td>R$ {{ day.card_total|floatformat:2 }}</td>
+
+                                <td>
+                                    <strong class='revenue-value'>
+                                        R$ {{ day.total_amount|floatformat:2 }}
+                                    </strong>
+                                </td>
+                                <td></td>
+                            </tr>
+
+                            {% for revenue in day.revenues %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {{ revenue.revenue_date|date:'d/m/Y' }}
+                                        </strong>
+                                    </td>
+
+                                    <td>R$ {{ revenue.cash_amount|floatformat:2 }}</td>
+                                    <td>R$ {{ revenue.pix_amount|floatformat:2 }}</td>
+                                    <td>R$ {{ revenue.card_amount|floatformat:2 }}</td>
+
+                                    <td>
+                                        <strong class='revenue-value'>
+                                            R$ {{ revenue.total_amount|floatformat:2 }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <div class='finance-actions'>
+                                            <a
+                                                href='{% url "core:revenue_update" revenue.pk %}'
+                                                class='finance-action edit-action'
+                                                title='Editar faturamento'
+                                                aria-label='Editar faturamento'
+                                            >
+                                                <span class='material-icons'>edit</span>
+                                            </a>
+
+                                            <form
+                                                method='post'
+                                                action='{% url "core:revenue_delete" revenue.pk %}'
+                                                onsubmit='return confirm("Deseja realmente excluir este faturamento?");'
+                                            >
+                                                {% csrf_token %}
+
+                                                <button
+                                                    type='submit'
+                                                    class='finance-action delete-action'
+                                                    title='Excluir faturamento'
+                                                    aria-label='Excluir faturamento'
+                                                >
+                                                    <span class='material-icons'>delete</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class='finance-empty-state'>
+                <span class='material-icons finance-empty-icon'>monitoring</span>
+
+                <h3>Nenhum faturamento registrado</h3>
+
+                <p>
+                    Registre os recebimentos do dia para acompanhar quanto o negócio recebe e como os pagamentos são distribuídos.
+                </p>
+
+                <a href='{% url "core:revenue_create" %}' class='finance-primary-button'>
+                    <span class='material-icons'>add</span>
+                    Registrar primeiro faturamento
+                </a>
+
+            </div>
+        {% endif %}
+
+    </section>
+
+    <div class='finance-information'>
+        <span class='material-icons'>info</span>
+        <p>
+            Registre o total recebido em cada forma de pagamento ao final do dia.
+            O faturamento representa receitas, não lucro.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

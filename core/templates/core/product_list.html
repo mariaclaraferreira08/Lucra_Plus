@@ -1,0 +1,213 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Produtos | Lucra+{% endblock %}
+
+{% block content %}
+<section class="module-page">
+
+    <div class="module-header">
+        <div>
+            <span class="section-eyebrow">CADASTROS</span>
+            <h1>Produtos</h1>
+            <p class="muted-text">
+                Gerencie os produtos comercializados e suas composições.
+            </p>
+        </div>
+
+        <a href="{% url 'core:product_create' %}"
+           class="lucra-button button-primary">
+            <i class="material-icons">add</i>
+            Novo produto
+        </a>
+    </div>
+
+    <div class="module-toolbar">
+        <form method="get" class="search-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ query }}"
+                class="form-input"
+                placeholder="Buscar produto..."
+            >
+
+            <button type="submit" class="lucra-button button-secondary">
+                <i class="material-icons">search</i>
+                Buscar
+            </button>
+        </form>
+
+        <span class="result-count">
+            {{ products|length }}
+            {% if products|length == 1 %}
+                produto encontrado
+            {% else %}
+                produtos encontrados
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="table-card">
+        {% if products %}
+            <div class="table-responsive">
+                <table class="lucra-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Preço de venda</th>
+                            <th>Custo estimado</th>
+                            <th>Resultado estimado</th>
+                            <th>Margem</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td>
+                                    <strong>{{ product.name }}</strong>
+
+                                    {% if product.description %}
+                                        <small class="muted-text">
+                                            {{ product.description|truncatechars:55 }}
+                                        </small>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    R$ {{ product.selling_price|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    {% if product.production_cost != None %}
+                                        R$ {{ product.production_cost|floatformat:2 }}
+                                        {% if product.has_pending_cost_review %}
+                                            <small class="muted-text">
+                                                Custo parcial — média exclui compras pendentes
+                                            </small>
+                                        {% endif %}
+                                    {% elif product.has_pending_cost_review %}
+                                        <span class="muted-text">
+                                            Custo incompleto — revise compras pendentes
+                                        </span>
+                                    {% else %}
+                                        <span class="muted-text">
+                                            Não calculado
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if product.estimated_unit_result != None %}
+                                        R$ {{ product.estimated_unit_result|floatformat:2 }}
+                                    {% else %}
+                                        <span class="muted-text">
+                                            Não calculado
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if product.estimated_margin_percentage != None %}
+                                        {{ product.estimated_margin_percentage|floatformat:1 }}%
+                                    {% else %}
+                                        <span class="muted-text">—</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if product.is_active %}
+                                        <span class="status-tag status-active">
+                                            Ativo
+                                        </span>
+                                    {% else %}
+                                        <span class="status-tag status-inactive">
+                                            Inativo
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="table-actions">
+                                        <a
+                                            href="{% url 'core:product_recipe_manage' product.pk %}"
+                                            class="action-link"
+                                            title="Gerenciar receitas"
+                                        >
+                                            <i class="material-icons">restaurant_menu</i>
+                                        </a>
+
+                                        <a
+                                            href="{% url 'core:product_update' product.pk %}"
+                                            class="action-link"
+                                            title="Editar produto"
+                                        >
+                                            <i class="material-icons">edit</i>
+                                        </a>
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'core:product_delete' product.pk %}"
+                                            onsubmit="return confirm('Tem certeza de que deseja excluir este produto?');"
+                                        >
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-link action-delete"
+                                                title="Excluir produto"
+                                            >
+                                                <i class="material-icons">delete</i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-table">
+                <i class="material-icons">inventory_2</i>
+
+                {% if query %}
+                    <h3>Nenhum produto encontrado</h3>
+                    <p>Não encontramos produtos com esse nome.</p>
+
+                    <a href="{% url 'core:product_list' %}"
+                       class="lucra-button button-secondary">
+                        Limpar busca
+                    </a>
+                {% else %}
+                    <h3>Nenhum produto cadastrado</h3>
+                    <p>Cadastre seu primeiro produto para começar.</p>
+
+                    <a href="{% url 'core:product_create' %}"
+                       class="lucra-button button-primary">
+                        Cadastrar produto
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="composition-explanation">
+        <h3>Sobre os valores apresentados</h3>
+        <p>
+            O custo é calculado a partir das receitas vinculadas ao produto
+            e do custo médio ponderado das compras confirmadas dos ingredientes.
+            Compras antigas sem unidade confirmada ficam fora do cálculo até
+            serem revisadas.
+        </p>
+        <p>
+            O resultado e a margem são estimativas. Não representam lucro
+            líquido, pois ainda podem existir despesas indiretas, mão de obra,
+            energia, água, embalagens e outros custos não incluídos nas receitas.
+        </p>
+    </div>
+
+</section>
+{% endblock %}

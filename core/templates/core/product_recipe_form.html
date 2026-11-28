@@ -1,0 +1,123 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Composição do produto | Lucra+{% endblock %}
+
+{% block content %}
+<section class="module-page">
+
+    <div class="module-header">
+        <div>
+            <span class="section-eyebrow">PRODUTOS</span>
+            <h1>Composição do produto</h1>
+            <p class="muted-text">
+                Defina quais receitas são utilizadas na produção deste produto.
+            </p>
+        </div>
+
+        <a href="{% url 'core:product_list' %}" class="lucra-button button-secondary">
+            Voltar aos produtos
+        </a>
+    </div>
+
+    <div class="form-card">
+        <div class="composition-product">
+            <span class="section-eyebrow">PRODUTO SELECIONADO</span>
+            <h2>{{ product.name }}</h2>
+
+            {% if product.description %}
+                <p class="muted-text">{{ product.description }}</p>
+            {% endif %}
+
+            <p>
+                <strong>Preço de venda:</strong>
+                R$ {{ product.selling_price|floatformat:2 }}
+            </p>
+        </div>
+
+        <div class="composition-explanation">
+            <h3>Como funciona?</h3>
+            <p>
+                Adicione as receitas utilizadas para produzir uma unidade
+                deste produto. A quantidade deve ser informada na mesma
+                unidade definida no rendimento da receita.
+            </p>
+            <p>
+                Exemplo: se uma receita rende 44 unidades e cada produto
+                utiliza uma unidade dessa receita, informe
+                <strong>1</strong>.
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            {% if formset.non_form_errors %}
+                <div class="field-errors">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            <div class="composition-list">
+                {% for form in formset %}
+                    <div class="composition-item">
+                        {{ form.id }}
+
+                        <div class="composition-item-header">
+                            <h3>Receita {{ forloop.counter }}</h3>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="{{ form.recipe.id_for_label }}">
+                                Receita
+                            </label>
+                            {{ form.recipe }}
+
+                            {% for error in form.recipe.errors %}
+                                <span class="field-errors">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-field">
+                            <label for="{{ form.quantity_per_product.id_for_label }}">
+                                Quantidade utilizada por produto
+                            </label>
+                            {{ form.quantity_per_product }}
+
+                            {% for error in form.quantity_per_product.errors %}
+                                <span class="field-errors">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+
+                        {% if form.instance.pk %}
+                            <label class="checkbox-label">
+                                {{ form.DELETE }}
+                                Remover esta receita do produto
+                            </label>
+                        {% endif %}
+
+                        {% for hidden in form.hidden_fields %}
+                            {% if hidden.name != 'id' %}
+                                {{ hidden }}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'core:product_list' %}"
+                   class="lucra-button button-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="lucra-button button-primary">
+                    Salvar composição
+                </button>
+            </div>
+        </form>
+    </div>
+
+</section>
+{% endblock %}

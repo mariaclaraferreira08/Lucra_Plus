@@ -1,0 +1,163 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Compras | Lucra+{% endblock %}
+{% block breadcrumb %}Compras{% endblock %}
+
+{% block content %}
+
+<div class="module-header">
+    <div>
+        <span class="section-eyebrow">CONTROLE DE AQUISIÇÕES</span>
+        <h1>Compras</h1>
+        <p>Registre os ingredientes adquiridos e seus respectivos custos.</p>
+    </div>
+
+    <a href="{% url 'core:purchase_create' %}" class="lucra-button button-primary">
+        <i class="material-icons">add</i>
+        Registrar compra
+    </a>
+</div>
+
+<div class="module-toolbar">
+    <form method="GET" class="search-form">
+        <i class="material-icons">search</i>
+        <input
+            type="search"
+            name="q"
+            value="{{ search }}"
+            placeholder="Buscar por ingrediente..."
+        >
+        <button type="submit">Buscar</button>
+    </form>
+
+    <span class="result-count">
+        {{ purchases|length }} compra(s)
+    </span>
+</div>
+
+{% if pending_purchases_count %}
+    <p class="muted-text" role="status">
+        {% if pending_purchases_count == 1 %}
+            Há 1 compra antiga sem unidade confirmada.
+        {% else %}
+            Há {{ pending_purchases_count }} compras antigas sem unidade confirmada.
+        {% endif %}
+        Elas estão fora do custo médio até a revisão manual. Edite cada compra
+        e confirme a unidade do conteúdo; a descrição da embalagem não é usada
+        para inferir essa informação.
+    </p>
+{% endif %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="lucra-table">
+            <thead>
+                <tr>
+                    <th>Ingrediente</th>
+                    <th>Embalagem</th>
+                    <th>Quantidade de embalagens</th>
+                    <th>Conteúdo por embalagem</th>
+                    <th>Quantidade normalizada</th>
+                    <th>Valor total</th>
+                    <th>Custo por unidade-base</th>
+                    <th>Data</th>
+                    <th class="actions-column">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td>
+                            <strong>{{ purchase.ingredient.name }}</strong>
+                        </td>
+
+                        <td>{{ purchase.package_description }}</td>
+
+                        <td>
+                            {{ purchase.package_quantity|floatformat:3 }}
+                        </td>
+
+                        <td>
+                            {{ purchase.content_per_package|floatformat:3 }}
+                            {% if purchase.content_unit %}
+                                {{ purchase.get_content_unit_display }}
+                                ({{ purchase.content_unit }})
+                            {% else %}
+                                <span class="muted-text">
+                                    Unidade pendente de revisão
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if purchase.total_quantity != None %}
+                                {{ purchase.total_quantity|floatformat:3 }}
+                                {{ purchase.ingredient.unit }}
+                            {% else %}
+                                <span class="muted-text">
+                                    Aguardando confirmação da unidade
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            R$ {{ purchase.total_price|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {% if purchase.unit_price != None %}
+                                R$ {{ purchase.unit_price|floatformat:-6 }}/{{ purchase.ingredient.unit }}
+                            {% else %}
+                                <span class="muted-text">
+                                    Fora do custo médio — revisão pendente
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ purchase.purchased_at|date:'d/m/Y' }}
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{% url 'core:purchase_update' purchase.pk %}"
+                                    class="icon-action"
+                                    title="Editar"
+                                >
+                                    <i class="material-icons">edit</i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'core:purchase_delete' purchase.pk %}"
+                                    onsubmit="return confirm('Deseja realmente excluir esta compra?');"
+                                >
+                                    {% csrf_token %}
+                                    <button
+                                        type="submit"
+                                        class="icon-action delete-action"
+                                        title="Excluir"
+                                    >
+                                        <i class="material-icons">delete</i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-table">
+                            <i class="material-icons">shopping_bag</i>
+                            <strong>Nenhuma compra encontrada</strong>
+                            <span>Registre uma compra para acompanhar os custos dos ingredientes.</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

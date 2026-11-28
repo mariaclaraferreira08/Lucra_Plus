@@ -1,0 +1,362 @@
+/* ==========================================================
+   LUCRA+ — BASE E ESTRUTURA GLOBAL
+========================================================== */
+
+:root {
+    --color-primary: #78977f;
+    --color-primary-dark: #58745f;
+    --color-primary-light: #e8f0e9;
+
+    --color-sidebar: #202a25;
+    --color-sidebar-hover: #2b3931;
+
+    --color-background: #f4f6f3;
+    --color-surface: #ffffff;
+    --color-surface-soft: #f8faf7;
+
+    --color-text: #26332b;
+    --color-text-secondary: #748078;
+    --color-border: #e3e9e3;
+
+    --color-success: #4e8962;
+    --color-danger: #c66b6b;
+    --color-warning: #c99a4d;
+
+    --sidebar-width: 260px;
+    --sidebar-bg: #202a25;
+    --sidebar-text: #e7eee8;
+    --sidebar-muted: #89988d;
+    --sidebar-active: #34483a;
+
+    --shadow-sm: 0 2px 8px rgba(32, 42, 37, 0.05);
+    --shadow-md: 0 8px 24px rgba(32, 42, 37, 0.07);
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+}
+
+/* Reset */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    color-scheme: light;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Ícones Material */
+
+.material-icons {
+    display: inline-block;
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    vertical-align: middle;
+}
+
+/* Estrutura principal */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+}
+
+.page-content {
+    flex: 1;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 34px;
+}
+
+/* Barra superior */
+
+.topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: 0 34px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.topbar-title {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.topbar-title > span {
+    color: var(--color-text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.topbar-title small {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-success);
+}
+
+/* Rodapé */
+
+.app-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 34px;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+/* Menu mobile */
+
+.mobile-menu-button {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--color-surface-soft);
+    color: var(--color-text);
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+/* Campos de formulário */
+
+input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='hidden']),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin: 6px 0 0;
+    padding: 11px 14px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    outline: none;
+    box-shadow: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #929d95;
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(120, 151, 127, 0.16);
+    outline: none;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    accent-color: var(--color-primary);
+}
+
+input[type='date'] {
+    color-scheme: light;
+}
+
+select option {
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+
+/* Materialize — compatibilidade com formulários */
+
+.input-field input[type='text'],
+.input-field input[type='number'],
+.input-field input[type='date'],
+.input-field input[type='email'],
+.input-field input[type='password'],
+.input-field textarea,
+.input-field select {
+    color: var(--color-text) !important;
+    background-color: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+    padding: 0 12px !important;
+    font-size: 16px !important;
+}
+
+.input-field input:focus,
+.input-field textarea:focus {
+    border: 1px solid var(--color-primary) !important;
+    box-shadow: 0 0 0 3px rgba(120, 151, 127, 0.16) !important;
+}
+
+/* Mensagens */
+
+.messages-container {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 14px 17px;
+    border-radius: 9px;
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
+    font-size: 15px;
+}
+
+.message-error {
+    background: #f9eaea;
+    color: #9e4444;
+}
+
+.message-success {
+    background: #e8f3e9;
+    color: #3e754d;
+}
+
+/* Responsividade global */
+
+@media (max-width: 760px) {
+    .main-content {
+        margin-left: 0;
+    }
+
+    .topbar {
+        justify-content: flex-start;
+        gap: 13px;
+        min-height: 68px;
+        padding: 0 18px;
+    }
+
+    .mobile-menu-button {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    .topbar-status {
+        margin-left: auto;
+        font-size: 13px;
+    }
+
+    .page-content {
+        padding: 24px 18px;
+    }
+
+    .app-footer {
+        padding: 17px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar-title small {
+        font-size: 13px;
+    }
+
+    .topbar-status {
+        font-size: 0;
+    }
+
+    .topbar-status .status-dot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .app-footer {
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+    }
+}

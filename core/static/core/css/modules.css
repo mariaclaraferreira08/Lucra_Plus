@@ -1,0 +1,602 @@
+
+/* ==========================================================
+   LUCRA+ — MÓDULOS
+   Produtos, Ingredientes, Compras e Receitas
+========================================================== */
+
+/* Cabeçalhos */
+
+.module-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.module-header h1 {
+    margin: 7px 0;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.module-header p {
+    margin: 0;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+}
+
+.section-eyebrow {
+    color: var(--color-primary, #58745f);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+
+/* Botões */
+
+.lucra-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lucra-button .material-icons,
+.lucra-button i {
+    font-size: 19px;
+}
+
+.button-primary {
+    border-color: var(--color-primary, #58745f);
+    background: var(--color-primary, #58745f);
+    color: #ffffff;
+}
+
+.button-primary:hover {
+    border-color: var(--color-primary-dark, #46634e);
+    background: var(--color-primary-dark, #46634e);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(88, 116, 95, 0.18);
+}
+
+.button-secondary {
+    border-color: var(--color-border, #e3e9e3);
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text, #26332b);
+}
+
+.button-secondary:hover {
+    border-color: var(--color-primary, #58745f);
+    background: var(--color-surface-soft, #f2f5f1);
+    color: var(--color-primary-dark, #46634e);
+}
+
+/* Barra de pesquisa */
+
+.module-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 420px);
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 9px;
+    background: var(--color-surface, #ffffff);
+}
+
+.search-form > .material-icons,
+.search-form > i {
+    flex-shrink: 0;
+    color: var(--color-text-secondary, #748078);
+    font-size: 20px;
+}
+
+.search-form input[type='search'] {
+    box-sizing: border-box;
+    flex: 1;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    outline: none;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--color-text, #26332b) !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+}
+
+.search-form input[type='search']::placeholder {
+    color: var(--color-text-secondary, #89948c);
+}
+
+.search-form button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-primary, #58745f);
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-form button:hover {
+    background: var(--color-primary-dark, #46634e);
+}
+
+.result-count {
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* Tabelas */
+
+.table-card {
+    overflow: hidden;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 12px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.lucra-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text, #26332b);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+}
+
+.lucra-table thead {
+    background: var(--color-surface-soft, #f4f6f3);
+}
+
+.lucra-table th {
+    padding: 16px;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+    color: var(--color-text-secondary, #748078);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.lucra-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--color-border, #e3e9e3);
+    color: var(--color-text, #26332b);
+    vertical-align: middle;
+}
+
+.lucra-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.lucra-table tbody tr:hover {
+    background: var(--color-surface-soft, #f7f9f6);
+}
+
+.lucra-table td strong {
+    display: block;
+    color: var(--color-text, #26332b);
+    font-weight: 700;
+}
+
+.lucra-table td small {
+    display: block;
+    max-width: 260px;
+    margin-top: 4px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+}
+
+.actions-column {
+    text-align: center !important;
+}
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.table-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.icon-action,
+.action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 8px;
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text-secondary, #748078);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.icon-action .material-icons,
+.icon-action i,
+.action-link .material-icons,
+.action-link i {
+    font-size: 19px;
+}
+
+.icon-action:hover,
+.action-link:hover {
+    border-color: var(--color-primary, #58745f);
+    background: var(--color-surface-soft, #f2f5f1);
+    color: var(--color-primary-dark, #46634e);
+}
+
+.delete-action:hover,
+.action-delete:hover {
+    border-color: #d66b6b;
+    background: #fff5f3;
+    color: #bd5555;
+}
+
+/* Status */
+
+.status-tag,
+.status-active,
+.status-inactive {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-active {
+    background: #e8f3e9;
+    color: #47764f;
+}
+
+.status-inactive {
+    background: #f0f1ef;
+    color: #737b75;
+}
+
+.muted-text {
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+}
+
+/* Estado vazio */
+
+.empty-table {
+    padding: 32px 20px !important;
+    color: var(--color-text, #26332b);
+    text-align: center !important;
+}
+
+.empty-table .material-icons,
+.empty-table i {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--color-primary, #58745f);
+    font-size: 34px;
+}
+
+.empty-table h3,
+.empty-table strong {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--color-text, #26332b);
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.empty-table p,
+.empty-table span {
+    display: block;
+    max-width: 460px;
+    margin: 0 auto 15px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+/* Formulários */
+
+.form-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 760px;
+    padding: 28px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 12px;
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 2px 8px rgba(32, 42, 37, 0.04);
+}
+
+.form-field {
+    min-width: 0;
+    margin-bottom: 23px;
+}
+
+.form-field > label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--color-text, #26332b);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-field input:not([type='checkbox']),
+.form-field select,
+.form-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border, #dce4dc) !important;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: var(--color-text, #26332b) !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+}
+
+.form-field textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--color-primary, #58745f) !important;
+    box-shadow: 0 0 0 3px rgba(88, 116, 95, 0.12) !important;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: #929c94;
+}
+
+.form-field select option {
+    background: #ffffff;
+    color: #26332b;
+}
+
+.form-field input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary, #58745f);
+}
+
+.checkbox-label {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.checkbox-label span {
+    color: var(--color-text, #26332b);
+    font-size: 14px;
+}
+
+.field-help {
+    display: block;
+    margin-top: 7px;
+    color: var(--color-text-secondary, #748078);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.field-errors,
+.form-errors {
+    margin-top: 7px;
+    color: #bd5555;
+    font-size: 14px;
+}
+
+.field-errors span {
+    display: block;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border, #e3e9e3);
+}
+
+/* Mensagens do Django */
+
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.message {
+    margin-bottom: 10px;
+    padding: 13px 16px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 8px;
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text, #26332b);
+    font-size: 14px;
+}
+
+.message.success {
+    border-color: #c9dfcb;
+    background: #eff7ef;
+    color: #47764f;
+}
+
+.message.error {
+    border-color: #edcccc;
+    background: #fff2f1;
+    color: #a94747;
+}
+
+.message.warning {
+    border-color: #eadbb9;
+    background: #fff8e9;
+    color: #8c6a2f;
+}
+
+/* Receitas */
+
+.form-section {
+    margin-bottom: 32px;
+}
+
+.form-section h2 {
+    margin: 0 0 18px;
+    color: var(--color-text, #26332b);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.recipe-ingredient-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--color-border, #e3e9e3);
+    border-radius: 12px;
+    background: var(--color-surface-soft, #f5f7f4);
+}
+
+.recipe-ingredient-row .form-field {
+    margin-bottom: 0;
+}
+
+.delete-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.delete-field input {
+    width: 18px;
+    height: 18px;
+    accent-color: #bd5555;
+}
+
+.action-link {
+    font: inherit;
+}
+
+.table-responsive .lucra-table {
+    min-width: 700px;
+}
+
+.table-actions form button {
+    font: inherit;
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+    .module-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .module-header h1 {
+        font-size: 24px;
+    }
+
+    .module-header > a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .module-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .search-form {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .lucra-table {
+        min-width: 650px;
+    }
+
+    .form-card {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
+
+    .recipe-ingredient-row {
+        grid-template-columns: 1fr;
+    }
+
+    .delete-field {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 380px) {
+    .lucra-button {
+        padding: 0 12px;
+        font-size: 14px;
+    }
+
+    .form-card {
+        padding: 15px;
+    }
+}
