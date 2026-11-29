@@ -138,11 +138,23 @@ a {
     gap: 1px;
 }
 
-.topbar-title > span {
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-brand .material-icons {
+    color: var(--color-primary-dark);
+    font-size: 23px;
+}
+
+.topbar-brand > span:last-child {
     color: var(--color-text);
     font-family: 'Manrope', sans-serif;
     font-size: 18px;
     font-weight: 800;
+    line-height: 1.3;
 }
 
 .topbar-title small {
