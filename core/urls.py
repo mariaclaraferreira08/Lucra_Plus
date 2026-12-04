@@ -7,12 +7,6 @@ urlpatterns = [
     path('', views.landing, name='landing'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('relatorios/', report_views.reports, name='reports'),
-    path('convites/', views.invitation_list, name='invitation_list'),
-    path(
-        'convites/aceitar/<str:token>/',
-        views.accept_invitation,
-        name='accept_invitation',
-    ),
 
     # Produtos
     path('produtos/', views.product_list, name='product_list'),

@@ -1,21 +1,11 @@
-import hashlib
-import secrets
-from datetime import timedelta
-from smtplib import SMTPException
-
-from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.mail import send_mail
-from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_POST
 
 from .models import (
     Ingredient,
@@ -27,12 +17,9 @@ from .models import (
     ProductRecipe,
     Expense,
     DailyRevenue,
-    UserInvitation,
 )
 
 from .forms import (
-    InvitationAcceptanceForm,
-    InvitationCreateForm,
     IngredientForm,
     IngredientPurchaseForm,
     ProductForm,
@@ -55,179 +42,6 @@ def landing(request):
         return redirect('core:dashboard')
 
     return render(request, 'core/landing.html')
-
-
-@require_http_methods(['GET', 'POST'])
-@login_required
-def invitation_list(request):
-    if not request.user.is_staff:
-        raise PermissionDenied
-
-    if request.method == 'POST':
-        form = InvitationCreateForm(request.POST)
-
-        if form.is_valid():
-            token = secrets.token_urlsafe(32)
-            now = timezone.now()
-            invitation = UserInvitation.objects.create(
-                email=form.cleaned_data['email'],
-                token_digest=hashlib.sha256(
-                    token.encode('utf-8')
-                ).hexdigest(),
-                created_by=request.user,
-                expires_at=now + timedelta(hours=72),
-            )
-            acceptance_url = request.build_absolute_uri(
-                reverse(
-                    'core:accept_invitation',
-                    kwargs={'token': token},
-                )
-            )
-            message_body = (
-                'Você recebeu um convite para acessar o Lucra+.\n\n'
-                'Para criar sua conta, acesse o link individual abaixo. '
-                'Ele é válido por 72 horas e pode ser usado uma única vez:\n\n'
-                f'{acceptance_url}\n'
-            )
-
-            try:
-                sent_count = send_mail(
-                    'Convite para acessar o Lucra+',
-                    message_body,
-                    None,
-                    [invitation.email],
-                    fail_silently=False,
-                )
-            except (OSError, SMTPException):
-                invitation.delete()
-                messages.error(
-                    request,
-                    'Não foi possível enviar o convite. '
-                    'Verifique as configurações de e-mail.',
-                )
-            else:
-                if sent_count != 1:
-                    invitation.delete()
-                    messages.error(
-                        request,
-                        'O e-mail não foi enviado. '
-                        'Verifique as configurações de e-mail.',
-                    )
-                else:
-                    messages.success(
-                        request,
-                        f'Convite enviado para {invitation.email}.',
-                    )
-                    return redirect('core:invitation_list')
-    else:
-        form = InvitationCreateForm()
-
-    return render(request, 'core/invitation_list.html', {
-        'form': form,
-        'invitations': UserInvitation.objects.select_related(
-            'created_by',
-            'accepted_user',
-        ),
-        'now': timezone.now(),
-    })
-
-
-@require_http_methods(['GET', 'POST'])
-@never_cache
-def accept_invitation(request, token):
-    token_digest = hashlib.sha256(token.encode('utf-8')).hexdigest()
-
-    if request.method == 'POST':
-        with transaction.atomic():
-            invitation = UserInvitation.objects.select_for_update().filter(
-                token_digest=token_digest
-            ).first()
-
-            if invitation is None or not invitation.is_usable:
-                response = render(
-                    request,
-                    'core/invitation_accept.html',
-                    {'invitation_unavailable': True},
-                    status=410,
-                )
-                response['Referrer-Policy'] = 'no-referrer'
-                return response
-
-            form = InvitationAcceptanceForm(
-                request.POST,
-                invitation=invitation,
-            )
-
-            if form.is_valid():
-                User = get_user_model()
-                username_exists = User.objects.filter(
-                    username__iexact=invitation.email
-                ).exists()
-                email_exists = User.objects.filter(
-                    email__iexact=invitation.email
-                ).exists()
-
-                if username_exists or email_exists:
-                    form.add_error(
-                        None,
-                        'Já existe uma conta para este e-mail. '
-                        'Entre em contato com o administrador.',
-                    )
-                else:
-                    try:
-                        with transaction.atomic():
-                            user = User.objects.create_user(
-                                username=invitation.email,
-                                email=invitation.email,
-                                first_name=form.cleaned_data['full_name'],
-                                password=form.cleaned_data['password1'],
-                            )
-                    except IntegrityError:
-                        form.add_error(
-                            None,
-                            'Não foi possível criar a conta para este e-mail. '
-                            'Entre em contato com o administrador.',
-                        )
-                    else:
-                        invitation.accepted_at = timezone.now()
-                        invitation.accepted_user = user
-                        invitation.save(update_fields=[
-                            'accepted_at',
-                            'accepted_user',
-                        ])
-                        messages.success(
-                            request,
-                            'Conta criada com sucesso. '
-                            'Entre usando seu e-mail e a senha definida.',
-                        )
-                        return redirect('login')
-    else:
-        invitation = UserInvitation.objects.filter(
-            token_digest=token_digest
-        ).first()
-
-        if invitation is None or not invitation.is_usable:
-            response = render(
-                request,
-                'core/invitation_accept.html',
-                {'invitation_unavailable': True},
-                status=410,
-            )
-            response['Referrer-Policy'] = 'no-referrer'
-            return response
-
-        form = InvitationAcceptanceForm(invitation=invitation)
-
-    response = render(
-        request,
-        'core/invitation_accept.html',
-        {
-            'form': form,
-            'invitation': invitation,
-        },
-    )
-    response['Referrer-Policy'] = 'no-referrer'
-    return response
 
 
 @login_required

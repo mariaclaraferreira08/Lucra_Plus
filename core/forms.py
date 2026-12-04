@@ -4,7 +4,6 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.forms import inlineformset_factory
 from django.forms.models import BaseInlineFormSet
-from django.utils import timezone
 
 from .models import (
     Ingredient,
@@ -17,7 +16,6 @@ from .models import (
     ProductionItem,
     Expense,
     DailyRevenue,
-    UserInvitation,
 )
 
 
@@ -555,59 +553,20 @@ class ReportFilterForm(forms.Form):
         return cleaned_data
 
 
-class InvitationCreateForm(forms.Form):
-    email = forms.EmailField(
-        label='E-mail da pessoa convidada',
-        widget=forms.EmailInput(attrs={
-            'class': 'form-input',
-            'autocomplete': 'email',
-        }),
-    )
-
-    def clean_email(self):
-        email = self.cleaned_data['email'].lower()
-        User = get_user_model()
-        username_field = User.USERNAME_FIELD
-        username_max_length = User._meta.get_field(
-            username_field
-        ).max_length
-
-        if len(email) > username_max_length:
-            raise ValidationError(
-                'Este e-mail é longo demais para ser usado como usuário.'
-            )
-
-        if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError(
-                'Já existe uma conta cadastrada com este e-mail.'
-            )
-
-        if User.objects.filter(
-            **{f'{username_field}__iexact': email}
-        ).exists():
-            raise ValidationError(
-                'Já existe uma conta cadastrada com este e-mail.'
-            )
-
-        if UserInvitation.objects.filter(
-            email__iexact=email,
-            accepted_at__isnull=True,
-            expires_at__gt=timezone.now(),
-        ).exists():
-            raise ValidationError(
-                'Já existe um convite válido para este e-mail.'
-            )
-
-        return email
-
-
-class InvitationAcceptanceForm(forms.Form):
+class SignupForm(forms.Form):
     full_name = forms.CharField(
         label='Nome completo',
         max_length=150,
         widget=forms.TextInput(attrs={
             'class': 'form-input',
             'autocomplete': 'name',
+        }),
+    )
+    email = forms.EmailField(
+        label='E-mail',
+        widget=forms.EmailInput(attrs={
+            'class': 'form-input',
+            'autocomplete': 'email',
         }),
     )
     password1 = forms.CharField(
@@ -625,9 +584,15 @@ class InvitationAcceptanceForm(forms.Form):
         }),
     )
 
-    def __init__(self, *args, invitation, **kwargs):
-        self.invitation = invitation
-        super().__init__(*args, **kwargs)
+    def clean_email(self):
+        email = self.cleaned_data['email'].lower()
+        User = get_user_model()
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError(
+                'Já existe uma conta cadastrada com este e-mail.'
+            )
+
+        return email
 
     def clean(self):
         cleaned_data = super().clean()
@@ -638,12 +603,15 @@ class InvitationAcceptanceForm(forms.Form):
             self.add_error('password2', 'As senhas informadas não coincidem.')
             return cleaned_data
 
-        if password1:
+        email = cleaned_data.get('email')
+        full_name = cleaned_data.get('full_name')
+        if password1 and email and full_name:
             User = get_user_model()
+            username = self.generate_username(email)
             user = User(
-                username=self.invitation.email,
-                email=self.invitation.email,
-                first_name=cleaned_data.get('full_name', ''),
+                username=username,
+                email=email,
+                first_name=full_name,
             )
 
             try:
@@ -652,3 +620,35 @@ class InvitationAcceptanceForm(forms.Form):
                 self.add_error('password1', error)
 
         return cleaned_data
+
+    @staticmethod
+    def generate_username(email):
+        User = get_user_model()
+        username_field = User.USERNAME_FIELD
+        max_length = User._meta.get_field(username_field).max_length
+        username = email[:max_length]
+        suffix = 1
+
+        while User.objects.filter(
+            **{f'{username_field}__iexact': username}
+        ).exists():
+            suffix_text = f'-{suffix}'
+            username = (
+                f'{email[:max_length - len(suffix_text)]}{suffix_text}'
+            )
+            suffix += 1
+
+        return username
+
+    def save(self):
+        User = get_user_model()
+        email = self.cleaned_data['email']
+        return User.objects.create_user(
+            username=self.generate_username(email),
+            email=email,
+            first_name=self.cleaned_data['full_name'],
+            password=self.cleaned_data['password1'],
+            is_active=True,
+            is_staff=False,
+            is_superuser=False,
+        )

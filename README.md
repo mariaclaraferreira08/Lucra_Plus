@@ -65,7 +65,7 @@ Lucra_plus/
 └── README.md
 ```
 
-O arquivo `db.sqlite3` é o banco SQLite local criado ou utilizado na raiz do projeto. As migrações versionadas ficam em `core/migrations/` e registram as alterações do esquema, incluindo unidades de compra, snapshots de custo da produção e convites de usuários.
+O arquivo `db.sqlite3` é o banco SQLite local criado ou utilizado na raiz do projeto. As migrações versionadas ficam em `core/migrations/` e registram as alterações do esquema, incluindo unidades de compra e snapshots de custo da produção.
 
 ## Pré-requisitos
 
@@ -101,9 +101,7 @@ As configurações atuais são voltadas ao desenvolvimento local. O projeto usa 
 $env:DJANGO_SECRET_KEY = (python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
 ```
 
-Mantenha a mesma chave enquanto usar essa sessão do terminal. Para envio local de convites, o backend de e-mail padrão escreve as mensagens no console.
-
-Em ambientes que enviam e-mail, configure por variáveis de ambiente o backend (`EMAIL_BACKEND`), host (`EMAIL_HOST`), porta (`EMAIL_PORT`), usuário (`EMAIL_HOST_USER`), senha (`EMAIL_HOST_PASSWORD`), remetente (`DEFAULT_FROM_EMAIL`) e a opção de segurança adequada (`EMAIL_USE_TLS` ou `EMAIL_USE_SSL`). Não armazene credenciais no código nem no repositório.
+Mantenha a mesma chave enquanto usar essa sessão do terminal.
 
 As migrações incluídas no repositório criam e atualizam a estrutura do banco. Para aplicá-las:
 
@@ -131,7 +129,7 @@ Abra <http://127.0.0.1:8000/> no navegador. Esse servidor é destinado ao desenv
 
 ## Autenticação e administração
 
-A página inicial (`/`) é pública e apresenta o Lucra+. As páginas internas exigem autenticação; o dashboard fica em `/dashboard/` e o login em `/accounts/login/`. Não há cadastro público: um administrador autenticado com perfil de staff pode enviar convites individuais, válidos por 72 horas e de uso único, pela opção **Convites** no menu. A pessoa convidada define o nome e a própria senha pelo link recebido. Em desenvolvimento, o convite pode ser consultado no console; em outros ambientes, configure o envio de e-mail pelas variáveis descritas acima.
+A página inicial (`/`) é pública e apresenta o Lucra+. Qualquer pessoa pode criar uma conta em `/accounts/signup/` com nome, e-mail e senha, sem confirmação por e-mail. O login em `/accounts/login/` aceita e-mail ou nome de usuário; após a autenticação, o acesso segue para o dashboard em `/dashboard/`.
 
 O Django Admin fica em `/admin/` e serve para manutenção dos dados e das contas. O acesso exige uma conta staff ativa, conforme as permissões do Django; usuários comuns não têm acesso ao painel nem veem seu link na interface. A conta criada com `createsuperuser` tem permissões de superusuário.
 
@@ -165,7 +163,7 @@ Durante o projeto, trabalhei com:
 - **Lógica de custos:** implementação do custo médio ponderado dos ingredientes e de estimativas de custos para receitas e produtos.
 - **Histórico de informações:** utilização de snapshots para preservar os custos registrados no momento da produção, evitando que alterações posteriores modifiquem os valores históricos.
 - **Consultas e relatórios:** organização de consultas ao banco de dados, filtros e agrupamentos para apresentar informações de diferentes módulos.
-- **Autenticação e controle de acesso:** implementação de login, proteção de páginas e um sistema de convites para controlar a criação de contas.
+- **Autenticação e controle de acesso:** implementação de cadastro público, login, logout e proteção de páginas.
 - **Testes e manutenção:** utilização dos testes automatizados do Django, migrações e verificações para acompanhar alterações e reduzir problemas durante o desenvolvimento.
 
 Além da implementação técnica, o projeto também proporcionou contato com decisões de organização, integração entre funcionalidades e identificação das limitações de um sistema que lida com informações financeiras e operacionais.

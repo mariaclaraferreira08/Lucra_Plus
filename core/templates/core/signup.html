@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang='pt-br'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta name='theme-color' content='#202a25'>
+    <title>Criar conta | Lucra+</title>
+
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link
+        href='https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap'
+        rel='stylesheet'
+    >
+    <link
+        href='https://fonts.googleapis.com/icon?family=Material+Icons'
+        rel='stylesheet'
+    >
+    <link rel='stylesheet' href='{% static "core/css/base.css" %}'>
+    <link rel='stylesheet' href='{% static "core/css/login.css" %}'>
+</head>
+<body>
+    <main class='auth-page'>
+        <section class='auth-card' aria-labelledby='auth-title'>
+            <div class='auth-brand'>
+                <span class='auth-brand-icon'>
+                    <span class='material-icons' aria-hidden='true'>trending_up</span>
+                </span>
+                <span class='auth-brand-text'>
+                    <strong>Lucra+</strong>
+                    <small>Gestão inteligente</small>
+                </span>
+            </div>
+
+            <h1 id='auth-title'>Crie sua conta</h1>
+            <p class='auth-description'>
+                Cadastre-se para começar a organizar seu negócio.
+            </p>
+
+            <form method='post' class='auth-form'>
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class='auth-field'>
+                        <label for='{{ field.id_for_label }}'>{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class='auth-error' role='alert'>
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type='submit' class='auth-submit'>Criar minha conta</button>
+            </form>
+
+            <a class='auth-register-link' href='{% url "login" %}'>
+                Já tem uma conta? Entrar
+            </a>
+        </section>
+    </main>
+</body>
+</html>

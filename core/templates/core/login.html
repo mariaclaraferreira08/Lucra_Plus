@@ -56,7 +56,7 @@
                 {% csrf_token %}
 
                 <div class='auth-field'>
-                    <label for='{{ form.username.id_for_label }}'>Usuário</label>
+                    <label for='{{ form.username.id_for_label }}'>E-mail ou usuário</label>
                     {{ form.username }}
                 </div>
 
@@ -67,6 +67,10 @@
 
                 <button type='submit' class='auth-submit'>Entrar</button>
             </form>
+
+            <a class='auth-register-link' href='{% url "signup" %}'>
+                Ainda não tem conta? Cadastre-se
+            </a>
         </section>
     </main>
 </body>

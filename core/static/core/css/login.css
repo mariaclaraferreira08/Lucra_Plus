@@ -99,7 +99,7 @@
     background: var(--color-sidebar);
 }
 
-.invitation-login-link {
+.auth-register-link {
     display: flex;
     align-items: center;
     justify-content: center;

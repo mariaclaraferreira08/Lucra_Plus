@@ -150,19 +150,6 @@
                     </a>
                 </div>
 
-                {% if user.is_staff %}
-                    <div class='nav-section'>
-                        <span class='nav-section-title'>ADMINISTRAÇÃO</span>
-                        <a
-                            href='{% url "core:invitation_list" %}'
-                            class='nav-link {% if request.resolver_match.url_name == "invitation_list" %}active{% endif %}'
-                        >
-                            <span class='material-icons'>mail</span>
-                            <span>Convites</span>
-                        </a>
-                    </div>
-                {% endif %}
-
             </nav>
 
             <div class='sidebar-bottom'>

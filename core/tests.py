@@ -1,6 +1,4 @@
 from datetime import date
-import hashlib
-from datetime import date, timedelta
 from decimal import Decimal
 from importlib import import_module
 from secrets import token_urlsafe
@@ -9,11 +7,10 @@ from urllib.parse import urlencode, urlsplit, parse_qs
 
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
-from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
-from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -35,7 +32,6 @@ from core.models import (
     ProductionItem,
     Recipe,
     RecipeIngredient,
-    UserInvitation,
 )
 
 
@@ -104,6 +100,7 @@ class AuthenticationTests(TestCase):
         cls.password = token_urlsafe(32)
         cls.user = get_user_model().objects.create_user(
             username='lucra-auth-test',
+            email='lucra-auth-test@example.com',
             password=cls.password,
         )
 
@@ -121,7 +118,8 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Organize a rotina do seu negócio')
         self.assertContains(response, reverse('login'))
-        self.assertContains(response, 'Não há cadastro público')
+        self.assertContains(response, reverse('signup'))
+        self.assertContains(response, 'Criar minha conta')
 
     def test_authenticated_user_at_root_is_redirected_to_dashboard(self):
         self.client.force_login(self.user)
@@ -169,6 +167,25 @@ class AuthenticationTests(TestCase):
                 'username': self.user.username,
                 'password': self.password,
                 'next': reverse('core:expense_list'),
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('core:dashboard'),
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(
+            int(self.client.session['_auth_user_id']),
+            self.user.pk,
+        )
+
+    def test_valid_login_accepts_email(self):
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': self.user.email,
+                'password': self.password,
             },
         )
 
@@ -241,6 +258,96 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('admin:login'))
 
         self.assertEqual(response.status_code, 200)
+
+    def test_signup_creates_an_active_non_admin_account(self):
+        password = token_urlsafe(32)
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'full_name': 'Pessoa Cadastrada',
+                'email': 'new-user@example.com',
+                'password1': password,
+                'password2': password,
+            },
+        )
+
+        self.assertRedirects(response, reverse('login'))
+        user = get_user_model().objects.get(email='new-user@example.com')
+        self.assertEqual(user.username, 'new-user@example.com')
+        self.assertEqual(user.first_name, 'Pessoa Cadastrada')
+        self.assertTrue(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.check_password(password))
+
+    def test_signup_generates_a_unique_username_from_email(self):
+        get_user_model().objects.create_user(
+            username='existing@example.com',
+            email='different@example.com',
+            password=token_urlsafe(32),
+        )
+        password = token_urlsafe(32)
+
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'full_name': 'Outra Pessoa',
+                'email': 'existing@example.com',
+                'password1': password,
+                'password2': password,
+            },
+        )
+
+        self.assertRedirects(response, reverse('login'))
+        user = get_user_model().objects.get(email='existing@example.com')
+        self.assertNotEqual(user.username, 'existing@example.com')
+        self.assertTrue(user.username.startswith('existing@example.com'))
+
+    def test_signup_rejects_duplicate_email_case_insensitively(self):
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'full_name': 'Pessoa Cadastrada',
+                'email': self.user.email.upper(),
+                'password1': token_urlsafe(32),
+                'password2': token_urlsafe(32),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Já existe uma conta cadastrada')
+        self.assertEqual(
+            get_user_model().objects.filter(
+                email__iexact=self.user.email
+            ).count(),
+            1,
+        )
+
+    def test_signup_rejects_mismatched_passwords(self):
+        response = self.client.post(
+            reverse('signup'),
+            {
+                'full_name': 'Pessoa Cadastrada',
+                'email': 'new-user@example.com',
+                'password1': token_urlsafe(32),
+                'password2': token_urlsafe(32),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'As senhas informadas não coincidem')
+        self.assertFalse(
+            get_user_model().objects.filter(
+                email='new-user@example.com'
+            ).exists()
+        )
+
+    def test_invitation_routes_have_been_removed(self):
+        self.assertEqual(self.client.get('/convites/').status_code, 404)
+        self.assertEqual(
+            self.client.get('/convites/aceitar/obsolete-token/').status_code,
+            404,
+        )
 
 
 class DailyRevenueMultipleEntriesTests(TestCase):
@@ -1718,211 +1825,3 @@ class ProductionItemSnapshotPrecisionMigrationTests(TransactionTestCase):
 
         self.assertEqual(item.unit_cost_snapshot, Decimal('1.234567'))
         self.assertEqual(item.total_cost_snapshot, Decimal('2.47'))
-
-
-@override_settings(
-    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend'
-)
-class UserInvitationTests(TestCase):
-    def setUp(self):
-        User = get_user_model()
-        self.admin = User.objects.create_user(
-            username='invitation-admin',
-            email='invitation-admin@example.com',
-            password=token_urlsafe(32),
-            is_staff=True,
-        )
-        self.common_user = User.objects.create_user(
-            username='invitation-user',
-            email='invitation-user@example.com',
-            password=token_urlsafe(32),
-        )
-
-    def create_invitation(self, email, expires_at=None, accepted_at=None):
-        token = token_urlsafe(32)
-        invitation = UserInvitation.objects.create(
-            email=email,
-            token_digest=hashlib.sha256(
-                token.encode('utf-8')
-            ).hexdigest(),
-            created_by=self.admin,
-            expires_at=expires_at or timezone.now() + timedelta(hours=72),
-            accepted_at=accepted_at,
-        )
-        return invitation, token
-
-    def test_staff_can_send_invitation_by_email(self):
-        self.client.force_login(self.admin)
-
-        response = self.client.post(
-            reverse('core:invitation_list'),
-            {'email': 'new-user@example.com'},
-        )
-
-        self.assertRedirects(response, reverse('core:invitation_list'))
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ['new-user@example.com'])
-        invitation = UserInvitation.objects.get(
-            email='new-user@example.com'
-        )
-        self.assertEqual(invitation.created_by, self.admin)
-
-        invite_url = next(
-            line for line in mail.outbox[0].body.splitlines()
-            if '/convites/aceitar/' in line
-        )
-        token = urlsplit(invite_url).path.rstrip('/').split('/')[-1]
-        self.assertNotEqual(token, invitation.token_digest)
-        self.assertEqual(
-            hashlib.sha256(token.encode('utf-8')).hexdigest(),
-            invitation.token_digest,
-        )
-
-        acceptance_response = self.client.get(
-            reverse('core:accept_invitation', kwargs={'token': token})
-        )
-        self.assertEqual(acceptance_response.status_code, 200)
-        self.assertContains(acceptance_response, 'new-user@example.com')
-        self.assertNotContains(acceptance_response, token)
-
-    def test_common_user_cannot_manage_or_send_invitations(self):
-        self.client.force_login(self.common_user)
-        invitation_url = reverse('core:invitation_list')
-
-        self.assertEqual(self.client.get(invitation_url).status_code, 403)
-        self.assertEqual(
-            self.client.post(
-                invitation_url,
-                {'email': 'blocked@example.com'},
-            ).status_code,
-            403,
-        )
-        self.assertFalse(
-            UserInvitation.objects.filter(
-                email='blocked@example.com'
-            ).exists()
-        )
-        self.assertEqual(len(mail.outbox), 0)
-
-    def test_common_user_cannot_access_admin_and_does_not_see_admin_links(self):
-        self.client.force_login(self.common_user)
-
-        admin_response = self.client.get(reverse('admin:index'))
-        self.assertNotEqual(admin_response.status_code, 200)
-
-        dashboard_response = self.client.get(reverse('core:dashboard'))
-        self.assertNotContains(dashboard_response, 'Painel administrativo')
-        self.assertNotContains(dashboard_response, '>Convites<')
-
-    def test_valid_invitation_creates_user_and_allows_login(self):
-        email = 'created-user@example.com'
-        invitation, token = self.create_invitation(email)
-        password = token_urlsafe(32)
-
-        response = self.client.post(
-            reverse('core:accept_invitation', kwargs={'token': token}),
-            {
-                'full_name': 'Pessoa Convidada',
-                'password1': password,
-                'password2': password,
-            },
-        )
-
-        self.assertRedirects(
-            response,
-            reverse('login'),
-            fetch_redirect_response=False,
-        )
-        invitation.refresh_from_db()
-        self.assertIsNotNone(invitation.accepted_at)
-
-        created_user = get_user_model().objects.get(email=email)
-        self.assertEqual(created_user.username, email)
-        self.assertEqual(created_user.first_name, 'Pessoa Convidada')
-        self.assertEqual(invitation.accepted_user, created_user)
-        self.assertTrue(created_user.check_password(password))
-
-        login_response = self.client.post(
-            reverse('login'),
-            {'username': email, 'password': password},
-        )
-        self.assertRedirects(
-            login_response,
-            reverse('core:dashboard'),
-            fetch_redirect_response=False,
-        )
-        self.assertEqual(
-            int(self.client.session['_auth_user_id']),
-            created_user.pk,
-        )
-        self.assertEqual(
-            self.client.get(
-                reverse('core:accept_invitation', kwargs={'token': token})
-            ).status_code,
-            410,
-        )
-
-    def test_expired_invitation_cannot_be_accepted(self):
-        invitation, token = self.create_invitation(
-            'expired-user@example.com',
-            expires_at=timezone.now() - timedelta(seconds=1),
-        )
-        accept_url = reverse(
-            'core:accept_invitation',
-            kwargs={'token': token},
-        )
-
-        self.assertEqual(self.client.get(accept_url).status_code, 410)
-        self.assertEqual(
-            self.client.post(
-                accept_url,
-                {
-                    'full_name': 'Pessoa',
-                    'password1': token_urlsafe(32),
-                    'password2': token_urlsafe(32),
-                },
-            ).status_code,
-            410,
-        )
-        self.assertFalse(
-            get_user_model().objects.filter(
-                email=invitation.email
-            ).exists()
-        )
-
-    def test_used_invitation_cannot_be_accepted_again(self):
-        invitation, token = self.create_invitation(
-            'used-user@example.com',
-            accepted_at=timezone.now(),
-        )
-        accept_url = reverse(
-            'core:accept_invitation',
-            kwargs={'token': token},
-        )
-
-        self.assertEqual(self.client.get(accept_url).status_code, 410)
-        self.assertEqual(
-            self.client.post(
-                accept_url,
-                {
-                    'full_name': 'Outra Pessoa',
-                    'password1': token_urlsafe(32),
-                    'password2': token_urlsafe(32),
-                },
-            ).status_code,
-            410,
-        )
-        self.assertFalse(
-            get_user_model().objects.filter(
-                email=invitation.email
-            ).exists()
-        )
-
-    def test_public_registration_route_does_not_exist(self):
-        response = self.client.get('/accounts/signup/')
-
-        self.assertEqual(response.status_code, 404)
-        self.assertEqual(
-            self.client.get(reverse('core:invitation_list')).status_code,
-            302,
-        )
